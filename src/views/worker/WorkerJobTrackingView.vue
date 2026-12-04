@@ -1,11 +1,11 @@
 <script setup>
+import UserContactEmail from "../../components/UserContactEmail.vue";
+import UserProfileLink from "../../components/UserProfileLink.vue";
+import { usePageNavigation } from "../../composables/usePageNavigation";
 import UserAvatar from "../../components/UserAvatar.vue";
-// FR-TRACK-01: อัปเดตสถานะงานตามขั้นตอน (เริ่มงาน, กำลังดำเนินการ, ส่งหลักฐาน, เสร็จสิ้น)
-// FR-TRACK-02: ผู้ว่าจ้างเห็นการอัปเดตสถานะแบบเรียลไทม์ (ฝั่ง backend/WebSocket)
+
 // FR-TRACK-03: ต้องอัปโหลดรูปภาพหลักฐานเมื่อทำเครื่องหมายว่างานเสร็จแล้ว
-// FR-TRACK-04: ผู้ว่าจ้างยืนยันงานเสร็จ → ปล่อยเงิน Escrow
-// FR-TRACK-05: ทุกการเปลี่ยนสถานะถูกบันทึกลง JOB_LOG (immutable audit trail)
-// FR-SOS-01/02/03: ผู้รับจ้างกดสัญญาณฉุกเฉินได้ระหว่างงาน กำลังดำเนินอยู่ ระบบบันทึกตำแหน่ง+ส่งถึง Admin ภายใน 1 นาที
+
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import api from "../../services/api";
@@ -17,9 +17,12 @@ import JobReviewModal from '../../components/JobReviewModal.vue';
 import { effectiveJobStatus } from '../../services/workflowStatus';
 import DecisionDialog from '../../components/AdminDecisionDialog.vue';
 import { useAdminDecision } from '../../composables/useAdminDecision';
+const { goBack: navigateBack } = usePageNavigation();
 const { decision, askDecision, confirmDecision, cancelDecision } = useAdminDecision();
 
 const route = useRoute();
+// This page is keyed by route.path; keep in-flight requests bound to its original resource.
+const pageId = route.params.id;
 const router = useRouter();
 
 const loading = ref(true);
@@ -39,7 +42,7 @@ function toUiStatus(backendStatus) {
 }
 
 const job = ref({
-  id: route.params.id,
+  id: pageId,
   hirerName: "",
   title: "",
   description: "",
@@ -83,10 +86,10 @@ async function loadJob() {
   if (!hasLoaded.value) loading.value = true;
   errorMsg.value = "";
   try {
-    const { data } = await api.get(`/jobs/${route.params.id}`);
+    const { data } = await api.get(`/jobs/${pageId}`);
     if (data.status === "completed" && !reviewStatusLoaded.value) {
       try {
-        const { data: review } = await api.get(`/jobs/${route.params.id}/review-status`);
+        const { data: review } = await api.get(`/jobs/${pageId}/review-status`);
         reviewDone.value = !!review.reviewed;
         reviewStatusLoaded.value = true;
       } catch { reviewDone.value = false; }
@@ -95,18 +98,18 @@ async function loadJob() {
     if (["assigned", "in_progress", "awaiting_confirmation", "completed"].includes(data.status)) {
       // The timeline endpoint also verifies that the current user belongs to this job.
       try {
-        const { data: timeline } = await api.get(`/jobs/${route.params.id}/timeline`);
+        const { data: timeline } = await api.get(`/jobs/${pageId}/timeline`);
         events = timeline;
       } catch {
         // A timeline failure must not hide a successfully uploaded image.
       }
     }
-    try { const { data: pay } = await api.get(`/payments/${route.params.id}/mock`); payment.value = pay; demoPaymentStatus.value = pay.status; }
+    try { const { data: pay } = await api.get(`/payments/${pageId}/mock`); payment.value = pay; demoPaymentStatus.value = pay.status; }
     catch { payment.value = null; demoPaymentStatus.value = null; }
     data.status = effectiveJobStatus(data.status, payment.value || data.paymentStatus);
     const hirerId = data.hirer?._id || data.hirer;
     let profile = data.hirer || {};
-    if (hirerId && ["assigned", "in_progress", "awaiting_confirmation", "completed"].includes(data.status)) {
+    if (hirerId && ["assigned", "in_progress", "awaiting_confirmation", "completed", "disputed", "cancelled"].includes(data.status)) {
       try {
         const { data: loadedProfile } = await api.get(`/users/${hirerId}`);
         profile = loadedProfile;
@@ -117,6 +120,7 @@ async function loadJob() {
     hirerProfile.value = profile;
     job.value = {
       id: data._id,
+      hirerId: data.hirer?._id || data.hirer,
       hirerName: data.hirer?.fullName || "ผู้ว่าจ้าง",
       title: data.title,
       description: data.description,
@@ -175,7 +179,6 @@ const statusMeta = {
   waiting: { label: "Waiting", class: "purple" },
 };
 
-/* ---------- อัปเดตสถานะ / ส่งหลักฐาน ---------- */
 const updating = ref(false);
 const proofInput = ref(null);
 const selectedProof = ref(null);
@@ -291,7 +294,6 @@ async function submitStatusUpdate() {
   }
 }
 
-/* ---------- SOS ---------- */
 const sosSending = ref(false);
 const sosLocating = ref(false);
 const sosMessage = ref("");
@@ -351,7 +353,7 @@ function callHirer() {
 }
 
 function goBack() {
-  router.back();
+  navigateBack();
 }
 function backToMyJobs() {
   router.push("/worker/jobs");
@@ -366,7 +368,7 @@ function goToReview() {
 
 <template>
   <div class="page jd-page">
-    <!-- แถบด้านบนแบบ sub-page -->
+
     <header class="topbar">
       <button class="icon-btn" aria-label="ย้อนกลับ" @click="goBack">
         <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" /></svg>
@@ -382,18 +384,19 @@ function goToReview() {
       <div v-else class="card">
         <p v-if="errorMsg" class="error-msg" role="alert">{{ errorMsg }}</p>
         <JobPaymentStatus :payment="payment" role="worker" />
-        <!-- หัวข้อ: ผู้ว่าจ้าง + ชื่องาน + สถานะ -->
+
         <div class="job-head">
           <span class="job-avatar"><UserAvatar :src="hirerProfile?.avatarUrl" :name="job.hirerName" /></span>
           <div class="job-head-body">
             <p class="hirer-name">{{ job.hirerName }}</p>
+<UserProfileLink :user-id="job.hirerId" label="ดูโปรไฟล์ผู้ว่าจ้าง" />
             <p class="job-title">{{ job.title }}</p>
             <p class="job-desc">{{ job.description }}</p>
           </div>
           <span class="status-tag" :class="(statusMeta[job.backendStatus] || statusMeta[job.status] || statusMeta.waiting).class">{{ (statusMeta[job.backendStatus] || statusMeta[job.status] || statusMeta.waiting).label }}</span>
         </div>
 
-        <!-- รายละเอียด -->
+        <UserContactEmail :email="hirerProfile?.email" />
         <dl class="detail-list">
           <div class="detail-row">
             <dt>รายละเอียด</dt>
@@ -433,7 +436,6 @@ function goToReview() {
           <p class="notes-value">{{ job.notes }}</p>
         </div>
 
-        <!-- ===== In Progress: ติดต่อ + Timeline + SOS + ปุ่มอัปเดตสถานะ ===== -->
         <template v-if="job.status === 'in-progress'">
           <div class="contact-block">
             <p class="block-title">ข้อมูลติดต่อ</p>
@@ -525,7 +527,8 @@ function goToReview() {
         <template v-else-if="job.status === 'cancelled'">
           <div class="cancel-block">
             <p class="block-title">รายละเอียดการยกเลิก</p>
-            <dl class="detail-list">
+            <UserContactEmail :email="hirerProfile?.email" />
+        <dl class="detail-list">
               <div class="detail-row">
                 <dt>ผู้ยกเลิก</dt>
                 <dd>{{ job.cancellation?.by || "Hirer" }}</dd>
@@ -539,7 +542,6 @@ function goToReview() {
           <button class="btn-primary" @click="backToMyJobs">กลับไปงานของฉัน</button>
         </template>
 
-        <!-- ===== Completed: ให้รีวิวผู้ว่าจ้าง (SRS 3.5.15 / FR-REV-01–02) ===== -->
         <template v-if="job.status === 'completed'">
           <section class="proof-panel" aria-label="หลักฐานหลังเสร็จงาน">
             <h2 class="proof-heading">รูปหลักฐานที่ส่งไว้ (แก้ไขไม่ได้หลังยืนยัน)</h2>
@@ -568,7 +570,6 @@ function goToReview() {
 .page { position: relative; min-height: 100vh; background: var(--jd-canvas); }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Top bar (sub-page) ---------- */
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 12px; background: var(--jd-surface); position: sticky; top: 0; z-index: 10;
@@ -585,7 +586,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .content { padding: 16px; }
 .card { background: var(--jd-surface); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); }
 
-/* ---------- หัวข้องาน ---------- */
 .job-head { display: flex; gap: 10px; align-items: flex-start; padding-bottom: 12px; border-bottom: 1px solid var(--jd-subtle); margin-bottom: 12px; }
 .job-avatar {
   flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--jd-input-border);
@@ -600,7 +600,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .status-tag.green { color: var(--jd-success); }
 .status-tag.red { color: #e11d48; }
 
-/* ---------- รายละเอียด ---------- */
 .detail-list { margin: 0; display: flex; flex-direction: column; }
 .detail-row { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; }
 .detail-row dt { font-size: 0.875rem; color: var(--jd-muted); }
@@ -618,7 +617,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .notes-label { margin: 0; font-size: 0.875rem; color: var(--jd-muted); }
 .notes-value { margin: 2px 0 0; font-size: 0.875rem; color: var(--jd-ink); }
 
-/* ---------- ติดต่อ ---------- */
 .contact-block { padding-top: 12px; border-top: 1px solid var(--jd-subtle); }
 .block-title { margin: 0 0 2px; font-size: 0.875rem; font-weight: 700; color: var(--jd-ink); }
 .block-hint { margin: 0 0 10px; font-size: 0.875rem; color: var(--jd-muted); }
@@ -637,7 +635,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .contact-btn.unavailable { background: var(--jd-canvas); border-color: #e2e8f0; cursor: default; }
 .contact-btn.line-contact.unavailable { border-color: #06c755; background: #06c755; }
 
-/* ---------- Timeline + SOS ---------- */
 .status-sos-row { display: flex; gap: 12px; margin-top: 16px; }
 .timeline { list-style: none; margin: 0; padding: 0; flex-shrink: 0; width: 42%; }
 .timeline li { position: relative; display: flex; gap: 8px; padding-bottom: 20px; padding-left: 2px; }
@@ -660,10 +657,8 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 }
 .btn-sos svg { width: 14px; height: 14px; }
 
-/* ---------- ยกเลิก ---------- */
 .cancel-block { padding-top: 12px; border-top: 1px solid var(--jd-subtle); }
 
-/* ---------- ปุ่มหลัก ---------- */
 .btn-primary {
   width: 100%; min-height: 46px; margin-top: 16px; border: none; border-radius: 10px;
   background: var(--jd-accent); color: var(--jd-ink); font-size: 0.875rem; font-weight: 700; cursor: pointer;

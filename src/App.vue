@@ -4,6 +4,7 @@ import { RouterView } from "vue-router";
 import { useAuthStore } from "./stores/auth";
 import { useNotificationsStore } from "./stores/notifications";
 import { connectNotificationSocket, disconnectNotificationSocket } from "./services/notifications";
+import GettingStartedTutorial from "./components/GettingStartedTutorial.vue";
 
 const auth = useAuthStore();
 const notifications = useNotificationsStore();
@@ -20,6 +21,7 @@ watch(() => auth.token, (token) => {
 
 <template>
   <div class="app-shell"><RouterView v-slot="{ Component, route }"><component :is="Component" :key="route.path" /></RouterView></div>
+  <GettingStartedTutorial />
 </template>
 
 <style>

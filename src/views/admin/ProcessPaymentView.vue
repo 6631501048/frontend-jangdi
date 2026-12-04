@@ -1,10 +1,11 @@
 <script setup>
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import {useRoute} from "vue-router";
 import RefundEvidence from "../../components/RefundEvidence.vue";
 import PaymentSlipImage from "../../components/PaymentSlipImage.vue";
 import PaymentSlipForm from "../../components/PaymentSlipForm.vue";
 import {paymentStatus} from "../../services/finance";
+import { paymentPresentation } from '../../services/paymentPresentation';
 import api from "../../services/api";
 import AdminDecisionDialog from '../../components/AdminDecisionDialog.vue';
 import {useAdminDecision} from '../../composables/useAdminDecision';
@@ -29,6 +30,14 @@ const actionLoading = ref(null);
 const expandedPaymentId = ref(null);
 const reviewReady = ref({});
 const successMessage = ref('');
+const queueDescription = computed(() => ({
+  Payments:'ตรวจยอดชำระและหลักฐานที่รอยืนยัน ก่อนอนุญาตให้เริ่มงาน',
+  Held:'เงินพักระหว่างทำงาน รอผู้ว่าจ้างตรวจรับก่อนบันทึกจ่ายค่าจ้าง',
+  Payout:'ผู้ว่าจ้างตรวจรับแล้ว ตรวจผู้รับและยอดเงินก่อนบันทึกจ่ายพร้อมหลักฐาน',
+  Released:'ตรวจรายการที่บันทึกจ่ายค่าจ้างแล้ว และเปิดดูหลักฐานย้อนหลัง',
+  RefundReview:'ตรวจเหตุผลและหลักฐานของคำขอ ก่อนอนุมัติหรือปฏิเสธ',
+  Refunds:'ติดตามผลพิจารณา รายการรอคืนเงิน และหลักฐานคืนเงินที่บันทึกแล้ว',
+})[activeTab.value]);
 const refundDialogPayment = ref(null);
 const refundDialogAction = ref('');
 const refundDecisionNotes = ref('');
@@ -52,7 +61,7 @@ async function savedSlip(message){successMessage.value=message;await loadPayment
 
 function money(value) {
   return `฿${Number(value || 0).toLocaleString("en-US", {
-    minimumFractionDigits: 0,
+    minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
 }
@@ -250,7 +259,7 @@ onMounted(loadPayments);
       </button>
     </div>
 
-    <nav class="tabs">
+    <nav class="tabs" aria-label="กรองรายการการเงินตามขั้นตอน">
       <button :aria-pressed="activeTab === tab.label"
         v-for="tab in tabs"
         :key="tab.label"
@@ -260,8 +269,9 @@ onMounted(loadPayments);
         {{ tab.status === 'refund_workflow' ? 'รายการคืนเงิน / ผลพิจารณา' : tab.status === 'refund_review' ? 'รอพิจารณาคืนเงิน' : tab.status === 'payment_queue' ? 'ชำระเงิน' : paymentStatus(tab.status) }}
       </button>
     </nav>
+    <div class="queue-context"><p>{{ queueDescription }}</p><span v-if="!loading">{{ payments.length }} รายการในหมวดนี้</span></div>
 
-    <div v-if="errorMessage" class="error-box">
+    <div v-if="errorMessage" class="error-box" role="alert">
       {{ errorMessage }}
     </div>
     <p v-if="successMessage" role="status" class="refund-status">{{successMessage}}</p>
@@ -287,9 +297,9 @@ onMounted(loadPayments);
             <p class="name">
               {{ payment.job?.title || "ไม่พบชื่องาน" }}
             </p>
-
+            <p class="payment-parties">{{ payment.hirer?.fullName || 'ผู้ว่าจ้าง' }} <span aria-hidden="true">→</span> {{ payment.worker?.fullName || 'ผู้รับจ้าง' }}</p>
           </div>
-
+          <div class="queue-summary"><strong class="queue-amount">{{ money(Number(payment.amount) + Number(payment.platformFeeAmount)) }}</strong><span class="queue-badge" :class="paymentPresentation(payment.status,'admin',!!payment.hasPayoutSlip).tone">{{ payment.refundDecision === 'rejected' ? 'ปฏิเสธคำขอคืนเงิน' : paymentPresentation(payment.status,'admin',!!payment.hasPayoutSlip).label }}</span></div>
           <span class="toggle-label">{{ expandedPaymentId === payment._id ? "ซ่อนรายละเอียด" : "ดูรายละเอียด" }}</span>
         </button>
 
@@ -618,4 +628,7 @@ onMounted(loadPayments);
     width: 100%;
   }
 }
+</style>
+<style scoped>
+.payment{padding:0}.header-row{align-items:center;margin-bottom:24px}.section-title{font-size:clamp(1.25rem,3vw,1.65rem);line-height:1.6}.refresh-btn{min-height:46px;padding:10px 18px;border-radius:12px;cursor:pointer;font:inherit;font-size:.875rem}.tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tabs button{border:1px solid var(--jd-line);background:white;color:var(--jd-ink);padding:12px;line-height:1.6;font:inherit;font-size:.875rem}.tabs button.active{border-color:var(--jd-brand);background:var(--jd-brand);color:white}.queue-context{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 18px;margin:16px 0 22px;border-radius:12px;background:var(--jd-accent-soft);color:var(--jd-warning);font-size:.875rem;line-height:1.8}.queue-context p{margin:0}.queue-context span{font-weight:600}.list{gap:16px}.card{padding:20px;border-radius:18px}.card-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin:0;min-height:60px}.name{font-size:1rem;line-height:1.7;overflow-wrap:anywhere}.payment-parties{font-size:.8125rem;color:var(--jd-muted);line-height:1.8;margin:4px 0 0}.queue-summary{display:flex;flex-direction:column;align-items:flex-end;gap:8px}.queue-amount{font-size:1.25rem;font-variant-numeric:tabular-nums}.queue-badge{padding:4px 8px;border-radius:8px;font-size:.75rem;background:var(--jd-subtle);color:var(--jd-muted)}.queue-badge.warning{background:var(--jd-warning-soft);color:var(--jd-warning)}.queue-badge.success{background:var(--jd-success-soft);color:var(--jd-success)}.queue-badge.info{background:var(--jd-info-soft);color:var(--jd-info)}.queue-badge.danger{background:var(--jd-danger-soft);color:var(--jd-danger)}.toggle-label{grid-column:1/-1;min-height:32px;display:flex;align-items:center;font-size:.8125rem}.payment-details{margin-top:14px;padding-top:16px;border-top:1px solid var(--jd-line)}.detail-row{padding:12px 0;gap:16px}.detail-row strong{text-align:right;overflow-wrap:anywhere}.refund-status{padding:12px;line-height:1.8;border-radius:10px}.action-row{flex-wrap:wrap;gap:10px}.action-row button{min-height:46px;flex:1}.subtitle{line-height:1.8}@media(max-width:600px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:16px}.card-top{grid-template-columns:1fr}.queue-summary{align-items:flex-start;flex-direction:row;flex-wrap:wrap;align-items:center}.queue-amount{font-size:1.125rem}.toggle-label{grid-column:auto}.queue-context{padding:12px}.detail-row{flex-wrap:wrap}.detail-row strong{margin-left:auto}}
 </style>

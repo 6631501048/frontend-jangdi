@@ -1,12 +1,14 @@
 ﻿<script setup>
-// FR-JOB-01: สร้างประกาศงาน โดยระบุหมวดหมู่ ชื่องาน คำอธิบาย ตำแหน่งที่ตั้ง ราคา และวันเวลาที่กำหนด
-// FR-JOB-02: นำทางการสร้างประกาศงานผ่าน 3 ขั้นตอน (1) หมวดหมู่ (2) รายละเอียด+ตำแหน่ง (3) ตรวจสอบก่อนส่ง
+import { useWizardSteps } from "../../composables/useWizardSteps";
+import { usePageNavigation } from "../../composables/usePageNavigation";
+
 //            (ในไฟล์นี้แบ่งเป็น step UI 1-2-3 เหมือนเดิม + หน้าจอผลลัพธ์ "Post Success" แยกต่างหาก)
-// FR-JOB-03/05: ข้อความจะถูกกรองเนื้อหาอัตโนมัติก่อนเข้าคิวรอ Admin อนุมัติ (ทำที่ backend)
+
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import api from "../../services/api";
 import { calculatePaymentFees, defaultPaymentTerms } from "../../services/paymentFees";
+const { goBack: navigateBack } = usePageNavigation();
 
 const router = useRouter();
 const feePercent = ref(null);
@@ -19,7 +21,6 @@ async function loadPaymentConfig(){
 }
 onMounted(loadPaymentConfig);
 
-/* ---------- หมวดหมู่ (เหมือนตัวกรองใน HirerDashboard เพื่อความสอดคล้องกันทั้งแอป) ---------- */
 const categories = [
   { id: "cleaning", label: "ทำความสะอาด", icon: "🧹" },
   { id: "delivery", label: "จัดส่ง", icon: "🛵" },
@@ -27,8 +28,7 @@ const categories = [
   { id: "it", label: "ไอทีและเขียนโปรแกรม", icon: "💻" },
 ];
 
-/* ---------- สถานะฟอร์ม ---------- */
-const step = ref(1); // 1: หมวดหมู่, 2: รายละเอียด+ตำแหน่ง, 3: ตรวจสอบ
+const step = useWizardSteps(3); // 1: หมวดหมู่, 2: รายละเอียด+ตำแหน่ง, 3: ตรวจสอบ
 const submitting = ref(false);
 const submitted = ref(false);
 const errorMsg = ref("");
@@ -87,7 +87,6 @@ const step2Valid = computed(
     form.value.serviceFee !== "" &&
     Number(form.value.serviceFee) >= 40 &&
     form.value.scheduledAt && new Date(form.value.scheduledAt).getTime() > Date.now() &&
-    form.value.notes.trim() &&
     (!usesDurationHours.value || (Number(form.value.durationHours) > 0 && Number(form.value.durationHours) <= 24)) &&
     form.value.from.trim() &&
     (!isDelivery.value || form.value.to.trim())
@@ -103,7 +102,7 @@ function next() {
 }
 function back() {
   if (step.value > 1) step.value--;
-  else router.back();
+  else navigateBack();
 }
 
 function useCurrentLocation() {
@@ -159,7 +158,7 @@ async function submit() {
 }
 
 function viewMyPosts() {
-  router.push("/hirer/my-jobs"); // FR-JOB-08: ไปหน้ารายการประกาศของฉัน
+  router.push("/hirer/my-jobs");
 }
 function backToHome() {
   router.push("/hirer");
@@ -171,7 +170,7 @@ function close() {
 
 <template>
   <div class="page jd-page">
-    <!-- แถบด้านบนแบบ sub-page: ปุ่มปิด + ชื่อหน้า -->
+
     <header class="topbar">
       <button class="icon-btn" aria-label="ปิด" @click="close">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -183,7 +182,7 @@ function close() {
     <main class="content">
       <p v-if="configError" class="error-msg" role="alert">{{configError}} <button type="button" @click="loadPaymentConfig">ลองใหม่</button></p>
       <div class="card">
-        <!-- ===== หน้าจอสำเร็จ ===== -->
+
         <section v-if="submitted" class="success">
           <div class="check-circle">
             <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" /></svg>
@@ -197,9 +196,8 @@ function close() {
           </div>
         </section>
 
-        <!-- ===== ตัวช่วยสร้างประกาศ (3 ขั้นตอน) ===== -->
         <template v-else>
-          <!-- Stepper -->
+
           <div class="stepper">
             <span class="step-dot" :class="{ active: step === 1 }">1</span>
             <span class="step-line"></span>
@@ -208,7 +206,6 @@ function close() {
             <span class="step-dot" :class="{ active: step === 3 }">3</span>
           </div>
 
-          <!-- ขั้นตอน 1: หมวดหมู่ -->
           <section v-if="step === 1" class="step-body">
             <h2 class="section-title">เลือกหมวดหมู่งาน</h2>
             <div class="category-grid">
@@ -227,7 +224,6 @@ function close() {
             </div>
           </section>
 
-          <!-- ขั้นตอน 2: รายละเอียดงาน + ตำแหน่งที่ตั้ง -->
           <section v-else-if="step === 2" class="step-body">
             <h2 class="section-title">รายละเอียดงาน</h2>
             <div class="selected-category">
@@ -302,11 +298,10 @@ function close() {
               <div class="input-suffix"><input :aria-label="isCleaning ? 'ใช้เวลาทำงานกี่ชั่วโมง' : 'สอนเป็นเวลากี่ชั่วโมง'" v-model.number="form.durationHours" type="number" :min="isCleaning ? 1 : 0.5" max="24" step="0.5" :placeholder="isCleaning ? 'เช่น 3' : 'เช่น 2'" /><span class="suffix">ชั่วโมง</span></div>
             </template>
 
-            <label class="field-label">รายละเอียดงานเพิ่มเติม (บังคับ)</label>
-            <textarea aria-label="รายละเอียดงานเพิ่มเติม (บังคับ)" v-model="form.notes" rows="3" required placeholder="ระบุรายละเอียดเพิ่มเติมที่ผู้รับจ้างจำเป็นต้องทราบ"></textarea>
+            <label class="field-label" for="job-extra-notes">รายละเอียดงานเพิ่มเติม (ไม่บังคับ)</label>
+            <textarea id="job-extra-notes" aria-label="รายละเอียดงานเพิ่มเติม (ไม่บังคับ)" v-model="form.notes" rows="3" placeholder="หากมีข้อมูลอื่นที่อยากแจ้งผู้รับจ้าง สามารถระบุเพิ่มเติมได้"></textarea>
           </section>
 
-          <!-- ขั้นตอน 3: ตรวจสอบก่อนส่ง -->
           <section v-else class="step-body">
             <h2 class="section-title">ตรวจสอบรายละเอียด</h2>
             <dl class="review-list">
@@ -357,7 +352,6 @@ function close() {
             </dl>
           </section>
 
-          <!-- ปุ่มควบคุมขั้นตอน -->
           <div class="actions">
             <button class="btn-muted" @click="back">ย้อนกลับ</button>
             <button
@@ -381,7 +375,6 @@ function close() {
 .page { position: relative; min-height: 100vh; background: var(--jd-canvas); }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Top bar (sub-page) ---------- */
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 12px; background: var(--jd-surface); position: sticky; top: 0; z-index: 10;
@@ -398,7 +391,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .content { padding: 16px; }
 .card { background: var(--jd-surface); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); }
 
-/* ---------- Stepper ---------- */
 .stepper { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 20px; }
 .step-dot {
   width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--jd-input-border);
@@ -423,7 +415,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   background: var(--jd-surface); color: #78350f; font-size: 0.875rem; font-weight: 700; cursor: pointer;
 }
 
-/* ---------- ขั้นตอน 1: หมวดหมู่ ---------- */
 .category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .category-card {
   position: relative;
@@ -437,7 +428,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .cat-label { font-size: 0.875rem; color: var(--jd-ink); text-align: center; }
 .category-card.active .cat-label { color: var(--jd-ink); font-weight: 600; }
 
-/* ---------- ขั้นตอน 2: ฟอร์มรายละเอียด ---------- */
 .step-body { display: flex; flex-direction: column; }
 .field-label { display: block; margin-top: 12px; margin-bottom: 4px; font-size: 0.875rem; color: var(--jd-muted); }
 input, select, textarea {
@@ -467,7 +457,6 @@ textarea { resize: vertical; }
 .input-icon input { padding-right: 36px; }
 .input-icon .pin { position: absolute; right: 10px; width: 16px; height: 16px; color: var(--jd-muted); }
 
-/* ---------- ขั้นตอน 3: ตรวจสอบ ---------- */
 .review-list { margin: 0; display: flex; flex-direction: column; }
 .review-row { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--jd-subtle); }
 .review-row:last-child { border-bottom: none; }
@@ -476,7 +465,6 @@ textarea { resize: vertical; }
 .review-row.review-total { border-top: 1px solid var(--jd-input-border); border-bottom: none; margin-top: 4px; padding-top: 12px; }
 .review-row.review-total dt, .review-row.review-total dd { color: var(--jd-ink); font-weight: 700; }
 
-/* ---------- ปุ่ม ---------- */
 .actions { display: flex; gap: 10px; margin-top: 20px; }
 .btn-primary, .btn-muted {
   flex: 1; min-height: 44px; border-radius: 8px; font-size: 0.875rem; font-weight: 700; cursor: pointer;
@@ -486,7 +474,6 @@ textarea { resize: vertical; }
 .btn-muted { background: var(--jd-line); border: none; color: var(--jd-ink); }
 .error-msg { margin: 10px 0 0; color: #e11d48; text-align: center; font-size: 0.875rem; }
 
-/* ---------- หน้าจอสำเร็จ ---------- */
 .success { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 40px 8px 8px; }
 .check-circle {
   width: 64px; height: 64px; border-radius: 50%; background: #22c55e; color: var(--jd-surface);

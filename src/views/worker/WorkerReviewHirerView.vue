@@ -1,16 +1,20 @@
 <script setup>
+import { usePageNavigation } from "../../composables/usePageNavigation";
 import UserAvatar from "../../components/UserAvatar.vue";
-// SRS 3.5.15 / FR-REV-01–02: หลังงานเสร็จสิ้น ผู้รับจ้างให้คะแนน + รีวิวผู้ว่าจ้าง
+
 // ระบบรีวิวสองทาง (reciprocal) ช่วยรักษาความรับผิดชอบของทั้งสองฝั่งบนแพลตฟอร์ม
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import api from "../../services/api";
 import { resolveBackendAssetUrl } from "../../services/backendAssets";
+const { goBack: navigateBack } = usePageNavigation();
 
 const route = useRoute();
+// This page is keyed by route.path; keep in-flight requests bound to its original resource.
+const pageId = route.params.id;
 const router = useRouter();
 
-const hirer = ref({ jobId: route.params.id, name: "", avatarUrl: null });
+const hirer = ref({ jobId: pageId, name: "", avatarUrl: null });
 const loading = ref(true);
 const errorMsg = ref("");
 const reviewed = ref(false);
@@ -23,8 +27,8 @@ function resolveAvatar(pathOrUrl) {
 async function loadJob() {
   loading.value = true;
   try {
-    const { data } = await api.get(`/jobs/${route.params.id}`);
-    const { data: review } = await api.get(`/jobs/${route.params.id}/review-status`);
+    const { data } = await api.get(`/jobs/${pageId}`);
+    const { data: review } = await api.get(`/jobs/${pageId}/review-status`);
     reviewed.value = review.reviewed;
     canReview.value = review.eligible && !review.reviewed;
     hirer.value = {
@@ -40,7 +44,6 @@ async function loadJob() {
 }
 onMounted(loadJob);
 
-/* ---------- ฟอร์มรีวิว ---------- */
 const rating = ref(0);
 const hoverRating = ref(0);
 const displayRating = computed(() => hoverRating.value || rating.value);
@@ -86,7 +89,7 @@ async function submitReview() {
 }
 
 function goBack() {
-  router.back();
+  navigateBack();
 }
 function goHome() {
   router.push("/worker");
@@ -169,7 +172,6 @@ function goHome() {
 .page { position: relative; min-height: 100vh; background: var(--jd-canvas); }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Top bar (sub-page) ---------- */
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 12px; background: var(--jd-surface); position: sticky; top: 0; z-index: 10;
@@ -187,7 +189,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .review-complete { text-align: center; }
 .card { background: var(--jd-surface); border-radius: 12px; padding: 24px 16px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); display: flex; flex-direction: column; align-items: center; }
 
-/* ---------- โปรไฟล์ผู้ว่าจ้าง ---------- */
 .profile-block { display: flex; flex-direction: column; align-items: center; margin-bottom: 16px; }
 .avatar {
   width: 72px; height: 72px; border-radius: 50%; border: 1px solid var(--jd-input-border);
@@ -198,7 +199,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .hirer-name { margin: 10px 0 0; font-size: 1rem; font-weight: 700; color: var(--jd-ink); }
 .hirer-role { margin: 2px 0 0; font-size: 0.875rem; color: var(--jd-muted); }
 
-/* ---------- ดาว ---------- */
 .stars-block { display: flex; gap: 4px; margin-bottom: 10px; }
 .star-btn { border: none; background: transparent; padding: 2px; cursor: pointer; }
 .star-btn svg { width: 30px; height: 30px; fill: none; stroke: var(--jd-input-border); stroke-width: 1.5; transition: fill 0.1s, stroke 0.1s; }
@@ -206,7 +206,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 
 .prompt { margin: 0 0 16px; font-size: 0.875rem; color: var(--jd-muted); text-align: center; }
 
-/* ---------- Tag ---------- */
 .tags-block { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 16px; }
 .tag-chip {
   border: 1px solid var(--jd-input-border); border-radius: 999px; background: var(--jd-surface); color: var(--jd-muted);
@@ -214,14 +213,12 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 }
 .tag-chip.active { border-color: var(--jd-warning); background: #fff8e1; color: #8a6d00; font-weight: 700; }
 
-/* ---------- คอมเมนต์ ---------- */
 .comment-input {
   width: 100%; border: 1px solid var(--jd-input-border); border-radius: 10px; padding: 10px 12px;
   font-size: 0.875rem; color: var(--jd-ink); resize: vertical; font-family: inherit; margin-bottom: 20px;
 }
 .comment-input::placeholder { color: var(--jd-muted); }
 
-/* ---------- ปุ่มหลัก ---------- */
 .btn-primary {
   width: 100%; min-height: 46px; border: none; border-radius: 10px;
   background: var(--jd-accent); color: var(--jd-ink); font-size: 0.875rem; font-weight: 700; cursor: pointer;

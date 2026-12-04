@@ -8,9 +8,10 @@
 import JangDiMark from '../../components/JangDiMark.vue';
 import UserAvatar from '../../components/UserAvatar.vue';
 import { useDialogFocus } from '../../composables/useDialogFocus';
-import { ref } from "vue";
+import { nextTick, ref } from "vue";
 import { RouterView, RouterLink, useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "../../stores/auth";
+import { useTutorialStore } from "../../stores/tutorial";
 
 const drawerOpen = ref(false);
 const panel = ref(null);
@@ -18,6 +19,7 @@ const { onKeydown } = useDialogFocus(() => drawerOpen.value, panel, closeDrawer)
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
+const tutorial = useTutorialStore();
 
 const navItems = [
   { to: "/admin/jobs", label: "หน้าแรก", icon: "🏠" },
@@ -26,6 +28,7 @@ const navItems = [
   { to: "/admin/posts", label: "จัดการประกาศ", icon: "🗂️" },
   { to: "/admin/payments", label: "การเงินและคืนเงิน", icon: "💳" },
   { to: "/admin/reports", label: "รายงานผู้ใช้", icon: "🚩" },
+  { to: "/admin/tester-feedback", label: "ความคิดเห็นผู้ทดสอบ", icon: "💬" },
   { to: "/admin/sos", label: "แจ้งเหตุฉุกเฉิน", icon: "🆘" },
 ];
 
@@ -35,7 +38,12 @@ function closeDrawer() {
 
 function handleLogout() {
   auth.logout();
-  router.push({ name: "login" });
+  router.replace({ name: "login" });
+}
+async function openTutorial() {
+  closeDrawer();
+  await nextTick();
+  tutorial.open(auth.user, route.path);
 }
 </script>
 
@@ -52,7 +60,10 @@ function handleLogout() {
         <div class="drawer-header"><JangDiMark /><strong>JangDi</strong><button type="button" class="close-btn" aria-label="ปิดเมนู" @click="closeDrawer">×</button></div>
         <p class="drawer-caption">จัดการชุมชนให้น่าใช้งานไปด้วยกัน</p>
         <nav aria-label="หน้าผู้ดูแลระบบ"><RouterLink v-for="item in navItems" :key="item.to" :to="item.to" class="drawer-link" :class="{ active: route.path === item.to }" @click="closeDrawer"><span aria-hidden="true">{{ item.icon }}</span>{{ item.label }}</RouterLink></nav>
-        <button type="button" class="logout-btn" @click="handleLogout">ออกจากระบบ</button>
+        <div class="drawer-footer">
+          <button type="button" class="tutorial-btn" @click="openTutorial">คู่มือเริ่มใช้งาน</button>
+          <button type="button" class="logout-btn" @click="handleLogout">ออกจากระบบ</button>
+        </div>
       </aside>
     </Transition>
     <main class="admin-content"><RouterView /></main>
@@ -74,7 +85,10 @@ function handleLogout() {
 .drawer-link { display:flex; align-items:center; gap:12px; padding:14px 12px; margin-bottom:4px; border-radius:12px; color:var(--jd-ink); text-decoration:none; font-size:.9375rem; }
 .drawer-link.active { background:var(--jd-peach-soft); color:var(--jd-brand); font-weight:700; }
 .drawer-link:hover { background:var(--jd-subtle); }
-.logout-btn { margin-top:auto; padding:14px 12px; border:0; border-top:1px solid var(--jd-line); background:white; text-align:left; color:var(--jd-danger); }
+.drawer-footer { margin-top:auto; padding-top:16px; }
+.tutorial-btn,.logout-btn { display:block; width:100%; min-height:48px; padding:14px 12px; border:0; background:white; text-align:left; font:inherit; font-size:.9375rem; cursor:pointer; }
+.tutorial-btn { color:var(--jd-brand); font-weight:600; }
+.logout-btn { border-top:1px solid var(--jd-line); color:var(--jd-danger); }
 .admin-content { max-width:1120px; padding:32px 24px 48px; margin:auto; }
 .admin-content :deep(.header-row), .admin-content :deep(.page-header) { gap:16px; margin-bottom:24px; }
 .admin-content :deep(.jd-page) { padding:0; }

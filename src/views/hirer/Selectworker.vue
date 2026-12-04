@@ -1,20 +1,19 @@
 <script setup>
-// FR-MATCH-03: ผู้ว่าจ้างดูรายชื่อผู้สมัคร (applicants) ของงานที่ตัวเองประกาศ เรียงตามระยะทางใกล้สุดก่อน
-// FR-MATCH-04: ผู้ว่าจ้างเลือกผู้สมัครคนใดคนหนึ่งมาเป็นผู้รับจ้าง (Select Worker)
-//   -> job เข้าสถานะ assigned + สร้าง Payment เข้า escrow (held) ทันที (ดูหมายเหตุ Escrow ใน API reference)
+import { usePageNavigation } from "../../composables/usePageNavigation";
+
 // หน้านี้ใช้ได้เฉพาะกับงานที่ status = "waiting" และเป็นเจ้าของงานเท่านั้น (เช็คจริงตอนเรียก API)
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import api from "../../services/api";
+const { goBack: navigateBack } = usePageNavigation();
 
 const route = useRoute();
+// This page is keyed by route.path; keep in-flight requests bound to its original resource.
+const pageId = route.params.id;
 const router = useRouter();
 
-const jobId = route.params.id;
+const jobId = pageId;
 
-/* ---------- ข้อมูลงานที่ประกาศไว้ ----------
-   TODO FR-MATCH-03: แทนที่ mock นี้ด้วย GET /api/jobs/{jobId}
-   (ใช้ยืนยันว่างานเป็นของเรา และแสดงสรุปงานด้านบน) */
 const job = ref({
   id: jobId,
   title: "Buy Fresh Fruit from Bo Market",
@@ -32,9 +31,6 @@ const job = ref({
 const loading = ref(false);
 const errorMsg = ref("");
 
-/* ---------- รายชื่อผู้สมัคร ----------
-   TODO FR-MATCH-03: แทนที่ mock นี้ด้วย GET /api/jobs/{jobId}/applicants
-   (backend คืนเรียงตามระยะทางใกล้สุดก่อนให้แล้ว ไม่ต้อง sort ฝั่ง frontend ซ้ำ) */
 const applicants = ref([
   {
     id: "app1",
@@ -74,7 +70,6 @@ function ratingStars(score) {
   return Math.round(score || 0);
 }
 
-/* ---------- ยืนยันเลือกผู้สมัคร ---------- */
 const confirmTarget = ref(null); // applicant object รอยืนยัน
 const submitting = ref(false);
 const showSuccessModal = ref(false);
@@ -94,9 +89,8 @@ async function confirmSelect() {
   submitting.value = true;
   errorMsg.value = "";
 
-  // FR-MATCH-04: POST /api/jobs/{jobId}/select-worker { workerId }
   // -> job.status: "waiting" -> "assigned", selectedWorker ตั้งเป็น workerId
-  // -> backend สร้าง Payment ใหม่เข้าสถานะ "held" ทันที (escrow)
+
   try {
     await api.post(`/jobs/${jobId}/select-worker`, {
       workerId: confirmTarget.value.workerId,
@@ -121,13 +115,13 @@ function closeSuccessModal() {
 }
 
 function goBack() {
-  router.back();
+  navigateBack();
 }
 </script>
 
 <template>
   <div class="page jd-page">
-    <!-- แถบด้านบนแบบ sub-page -->
+
     <header class="topbar">
       <button class="icon-btn" aria-label="ย้อนกลับ" @click="goBack">
         <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" /></svg>
@@ -137,7 +131,7 @@ function goBack() {
     </header>
 
     <main class="content">
-      <!-- สรุปงานที่ประกาศไว้ -->
+
       <div class="card job-card">
         <div class="job-head">
           <div>
@@ -161,7 +155,6 @@ function goBack() {
         You already hired a worker for this job. New applicants can no longer be selected.
       </p>
 
-      <!-- รายชื่อผู้สมัคร -->
       <div class="applicants-head">
         <h2>Applicants ({{ applicants.length }})</h2>
         <span class="sort-hint">ใกล้ที่สุดก่อน</span>
@@ -210,7 +203,6 @@ function goBack() {
       </section>
     </main>
 
-    <!-- โมดัลยืนยันการเลือก -->
     <Transition name="fade">
       <div v-if="confirmTarget" class="modal-backdrop" @click.self="closeConfirm">
         <div class="modal-card">
@@ -229,7 +221,6 @@ function goBack() {
       </div>
     </Transition>
 
-    <!-- โมดัลสำเร็จ -->
     <Transition name="fade">
       <div v-if="showSuccessModal" class="modal-backdrop" @click="closeSuccessModal">
         <div class="modal-card" @click.stop>
@@ -249,7 +240,6 @@ function goBack() {
 .page { position: relative; min-height: 100vh; background: var(--jd-canvas); }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Top bar (sub-page) ---------- */
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 12px; background: var(--jd-surface); position: sticky; top: 0; z-index: 10;
@@ -266,7 +256,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .content { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .card { background: var(--jd-surface); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); }
 
-/* ---------- การ์ดสรุปงาน ---------- */
 .job-card { padding: 14px; }
 .job-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
 .job-title { margin: 0; font-size: 0.875rem; font-weight: 700; color: var(--jd-ink); }
@@ -286,12 +275,10 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   color: var(--jd-warning); font-size: 0.875rem;
 }
 
-/* ---------- หัวข้อผู้สมัคร ---------- */
 .applicants-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 4px; }
 .applicants-head h2 { margin: 0; font-size: 0.875rem; font-weight: 700; color: var(--jd-ink); }
 .sort-hint { font-size: 0.875rem; color: var(--jd-muted); }
 
-/* ---------- รายการผู้สมัคร ---------- */
 .applicant-list { display: flex; flex-direction: column; gap: 10px; }
 .applicant-card { padding: 14px; }
 .applicant-card.selected { outline: 2px solid var(--jd-accent); }
@@ -325,7 +312,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 
 .empty { text-align: center; color: var(--jd-muted); margin-top: 20px; font-size: 0.875rem; }
 
-/* ---------- โมดัล (ยืนยัน / สำเร็จ) ---------- */
 .modal-backdrop {
   position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
   display: flex; align-items: center; justify-content: center; z-index: 30; padding: 24px;

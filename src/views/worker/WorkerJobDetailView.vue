@@ -1,22 +1,25 @@
 ﻿<script setup>
+import UserProfileLink from "../../components/UserProfileLink.vue";
+import { usePageNavigation } from "../../composables/usePageNavigation";
 import UserAvatar from "../../components/UserAvatar.vue";
 // FR-BROWSE-03: ดูรายละเอียดงานแบบเต็ม (คำอธิบาย ราคา ตำแหน่งที่ตั้ง ระยะเวลา หมายเหตุ) ก่อนสมัคร
-// FR-BROWSE-04: สมัครงาน โดยเพิ่มใบสมัครเข้าสู่คิวรอของงานนั้น (JOB_WAITING)
-// FR-BROWSE-05: อนุญาตให้สมัครหลายงานพร้อมกันได้
+
 // FR-BROWSE-06: ห้ามสมัคร Service Post ของตนเอง หรืองานที่เลือกผู้รับจ้างแล้ว (backend ตรวจสอบจริง)
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import api from "../../services/api";
+const { goBack: navigateBack } = usePageNavigation();
 
 const route = useRoute();
+// This page is keyed by route.path; keep in-flight requests bound to its original resource.
+const pageId = route.params.id;
 const router = useRouter();
 
 const loading = ref(true);
 const errorMsg = ref("");
 
-/* ---------- ข้อมูลงาน ---------- */
 const job = ref({
-  id: route.params.id,
+  id: pageId,
   hirerName: "",
   title: "",
   backendStatus: "waiting",
@@ -36,7 +39,7 @@ const job = ref({
 async function loadJob() {
   loading.value = true;
   try {
-    const { data } = await api.get(`/jobs/${route.params.id}`);
+    const { data } = await api.get(`/jobs/${pageId}`);
     // An existing application must stay visible after page refresh.
     try {
       const { data: applications } = await api.get("/jobs/my-as-worker", { params: { status: "waiting" } });
@@ -47,6 +50,7 @@ async function loadJob() {
     }
     job.value = {
       id: data._id,
+      hirerId: data.hirer?._id || data.hirer,
       hirerAvatarUrl: data.hirer?.avatarUrl,
       hirerName: data.hirer?.fullName || "ผู้ว่าจ้าง",
       title: data.title || "ไม่มีชื่อประกาศ",
@@ -85,7 +89,7 @@ async function applyForJob() {
   applying.value = true;
   errorMsg.value = "";
   try {
-    await api.post(`/jobs/${job.value.id}/apply`); // FR-BROWSE-04
+    await api.post(`/jobs/${job.value.id}/apply`);
     applied.value = true;
   } catch (err) {
     errorMsg.value = err.response?.data?.message || "สมัครงานไม่สำเร็จ";
@@ -95,18 +99,18 @@ async function applyForJob() {
 }
 
 function viewMyRequest() {
-  // FR-BROWSE-07: ไปหน้าดูสถานะใบสมัครของตนเอง (งานของฉัน)
+
   router.push("/worker/jobs");
 }
 
 function goBack() {
-  router.back();
+  navigateBack();
 }
 </script>
 
 <template>
   <div class="page jd-page">
-    <!-- แถบด้านบนแบบ sub-page -->
+
     <header class="topbar">
       <button class="icon-btn" aria-label="ย้อนกลับ" @click="goBack">
         <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" /></svg>
@@ -119,17 +123,17 @@ function goBack() {
       <p v-if="loading" class="loading-hint">กำลังโหลด...</p>
       <p v-if="errorMsg && loading === false && !job.title" class="error-msg" role="alert">{{ errorMsg }}</p>
       <div v-if="!loading && job.title" class="card">
-        <!-- หัวข้อ: ผู้ว่าจ้าง + ชื่องาน + คำอธิบาย -->
+
         <div class="job-head">
           <span class="job-avatar"><UserAvatar :src="job.hirerAvatarUrl" :name="job.hirerName" /></span>
           <div>
             <p class="hirer-name">{{ job.hirerName }}</p>
+<UserProfileLink :user-id="job.hirerId" label="ดูโปรไฟล์ผู้ว่าจ้าง" />
             <p class="job-title">{{ job.title }}</p>
             <p class="job-desc">{{ job.description }}</p>
           </div>
         </div>
 
-        <!-- ===== หน้าจอสำเร็จหลังสมัคร ===== -->
         <section v-if="alreadyApplied" class="success">
           <p class="success-title">รอผู้ว่าจ้างเลือกผู้รับจ้าง</p>
           <p class="success-sub">คุณสมัครงานนี้แล้ว</p>
@@ -144,7 +148,6 @@ function goBack() {
           <button class="btn-view-request" @click="viewMyRequest">ดูใบสมัครของฉัน</button>
         </section>
 
-        <!-- ===== รายละเอียดงาน + ปุ่มสมัคร ===== -->
         <template v-else>
           <dl class="detail-list">
             <div class="detail-row"><dt>ประเภทงาน</dt><dd>{{ job.category }}</dd></div>
@@ -198,7 +201,6 @@ function goBack() {
 .page { position: relative; min-height: 100vh; background: var(--jd-canvas); }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Top bar (sub-page) ---------- */
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 12px; background: var(--jd-surface); position: sticky; top: 0; z-index: 10;
@@ -215,7 +217,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .content { padding: 16px; }
 .card { background: var(--jd-surface); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); }
 
-/* ---------- หัวข้องาน ---------- */
 .job-head { display: flex; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--jd-subtle); margin-bottom: 12px; }
 .job-avatar {
   flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--jd-input-border);
@@ -225,7 +226,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .job-title { margin: 2px 0; font-size: 0.875rem; font-weight: 700; color: var(--jd-ink); }
 .job-desc { margin: 0; font-size: 0.875rem; color: var(--jd-muted); }
 
-/* ---------- รายละเอียด ---------- */
 .detail-list { margin: 0; display: flex; flex-direction: column; }
 .detail-row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--jd-subtle); }
 .detail-row dt { font-size: 0.875rem; color: var(--jd-muted); }
@@ -248,7 +248,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .loading-hint { text-align: center; color: var(--jd-muted); }
 .error-msg { margin: 8px 0 0; font-size: 0.875rem; color: #e11d48; text-align: center; }
 
-/* ---------- หน้าจอสำเร็จ ---------- */
 .success { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 24px 4px 4px; }
 .check-circle {
   width: 64px; height: 64px; border-radius: 50%; background: #22c55e; color: var(--jd-surface);
