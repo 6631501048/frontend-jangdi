@@ -1,0 +1,32 @@
+{
+  "fixtureData": true,
+  "reports": [
+    "hirer-overview",
+    "hirer-expanded-statuses",
+    "hirer-evidence",
+    "hirer-history",
+    "hirer-no-search-result",
+    "hirer-empty",
+    "hirer-error",
+    "worker-overview",
+    "worker-expanded-statuses",
+    "worker-evidence",
+    "worker-history",
+    "worker-no-search-result",
+    "worker-empty",
+    "worker-error",
+    "job-payment-pending",
+    "job-payment-pending-steps",
+    "job-payment-held",
+    "job-payment-held-steps",
+    "job-payment-payout_pending",
+    "job-payment-payout_pending-steps",
+    "job-payment-refund_pending",
+    "job-payment-refund_pending-steps",
+    "admin-queue",
+    "admin-expanded"
+  ],
+  "errors": [],
+  "unknown": [],
+  "mutations": []
+}

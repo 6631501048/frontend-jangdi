@@ -1,7 +1,5 @@
 ﻿<script setup>
-// FR-BROWSE-01: ฟีดที่เลื่อนดูได้ของ "ประกาศงาน" (Job, จากผู้ว่าจ้างรายอื่น) + "Service Post" (จากผู้รับจ้าง)
-// FR-BROWSE-02: กรองตามประเภทประกาศ (ทั้งหมด/ผู้ว่าจ้าง/ผู้รับจ้าง) และตามหมวดหมู่
-// FR-SERV-04: ผู้ว่าจ้างเรียกดู Service Post ที่ใช้งานอยู่ และกด "Hiring" เพื่อส่ง Service Request
+
 // หมายเหตุ: ประกาศประเภท "ผู้ว่าจ้าง" (Job ของผู้ว่าจ้างรายอื่น) เปิดดูได้เฉพาะ "รายละเอียด" เท่านั้น
 //           เพราะการสมัครงาน (FR-BROWSE-04) เป็นสิทธิ์ของผู้รับจ้าง ไม่ใช่ผู้ว่าจ้าง
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
@@ -16,7 +14,6 @@ const auth = useAuthStore();
 
 const drawerOpen = ref(false);
 
-/* ---------- ค้นหา / กรอง ---------- */
 const searchQuery = ref("");
 const showCategoryFilter = ref(true);
 
@@ -38,8 +35,6 @@ const categories = [
 ];
 const activeCategory = ref("all");
 
-/* ---------- ข้อมูลฟีด ----------
-   FR-BROWSE-01/02: ดึง Job (จาก hirer รายอื่น) + Service Post (จาก worker) จาก backend จริง */
 function formatWindow(start, end) {
   if (!start && !end) return "";
   const format = (value) => new Date(value).toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" });

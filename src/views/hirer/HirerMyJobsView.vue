@@ -1,7 +1,7 @@
 <script setup>
 import { useRouteChoice } from "../../composables/useRouteChoice";
 import { usePageNavigation } from "../../composables/usePageNavigation";
-// FR-JOB-08: ดูงานที่ตนเองประกาศ จัดกลุ่มตามสถานะ
+
 // เป็นจุดเข้าสู่หน้า "เลือกผู้รับจ้าง" (FR-MATCH-03/04) สำหรับงานที่เปิดรับสมัครอยู่
 import { onMounted, onUnmounted, ref, watch } from "vue";
 import { useRouter, useRoute } from "vue-router";
@@ -52,7 +52,7 @@ onUnmounted(() => window.clearInterval(refreshTimer));
 
 function openJob(job) {
   if (job.status === "waiting") {
-    router.push(`/hirer/my-jobs/${job._id}/applicants`); // FR-MATCH-03
+    router.push(`/hirer/my-jobs/${job._id}/applicants`);
   } else {
     router.push(`/hirer/my-jobs/${job._id}`); // ดูรายละเอียด/ติดตามงานของตัวเอง
   }

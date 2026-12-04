@@ -1,5 +1,5 @@
 <script setup>
-// FR-MATCH-06: แจ้ง Hirer ว่าเลือกช่างสำเร็จ และงานเข้าสถานะ In Progress
+
 import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import api from "../../services/api";

@@ -46,7 +46,7 @@ async function launchBrowser(fixture, assetFixture) {
       const { requestId, request } = event.params;
       const url = new URL(request.url);
       const asset = assetFixture && await assetFixture(url, request);
-      if (asset) return send('Fetch.fulfillRequest', {requestId, responseCode:asset.status || 200, responseHeaders:[{name:'Content-Type',value:asset.contentType || 'image/png'}], body:asset.base64 || ''});
+      if (asset) return send('Fetch.fulfillRequest', {requestId, responseCode:asset.status || 200, responseHeaders:[{name:'Content-Type',value:asset.contentType || 'image/png'},{name:'Access-Control-Allow-Origin',value:'*'},{name:'Access-Control-Allow-Headers',value:'authorization, content-type'},{name:'Access-Control-Allow-Methods',value:'GET, OPTIONS'}], body:asset.base64 || ''});
       if (url.pathname.startsWith('/socket.io/')) return send('Fetch.failRequest', { requestId, errorReason:'Aborted' });
       if (url.pathname.startsWith('/api/')) {
         if (request.method === 'OPTIONS') return fulfill(requestId, {body:{}});

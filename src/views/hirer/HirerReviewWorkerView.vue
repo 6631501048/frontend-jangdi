@@ -1,6 +1,6 @@
 <script setup>
 import UserAvatar from "../../components/UserAvatar.vue";
-// FR-REV-01: Hirer rates and reviews the selected Worker after a job is complete.
+
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import api from "../../services/api";

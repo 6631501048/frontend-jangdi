@@ -1,6 +1,5 @@
 ﻿<script setup>
-// FR-BROWSE-01: ฟีดที่เลื่อนดูได้ของ "ประกาศงาน" (Job, จากผู้ว่าจ้าง) + "Service Post" (จากผู้รับจ้าง)
-// FR-BROWSE-02: กรองตามประเภทประกาศ (ทั้งหมด/ผู้ว่าจ้าง/ผู้รับจ้าง) และตามหมวดหมู่
+
 // FR-BROWSE-03/04: ดูรายละเอียดก่อนสมัคร + สมัครงาน (เฉพาะประกาศงานแบบ Job เข้าคิว JOB_WAITING)
 // FR-BROWSE-06: ห้ามสมัคร Service Post ของตัวเอง หรืองานที่เลือกผู้รับจ้างแล้ว (เช็คตอนเรียก API จริง)
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
@@ -17,7 +16,6 @@ const router = useRouter();
 
 const drawerOpen = ref(false);
 
-/* ---------- ค้นหา / กรอง ---------- */
 const searchQuery = ref("");
 const showCategoryFilter = ref(true);
 
@@ -154,7 +152,6 @@ function categoryLabel(id) {
 const hasFilters = computed(() => !!searchQuery.value || activeCategory.value !== "all" || activeTab.value !== "all");
 const priceFormatter = new Intl.NumberFormat("th-TH", { maximumFractionDigits: 2 });
 
-
 function timeAgo(date) {
   const diffMin = Math.max(0, Math.floor((Date.now() - date.getTime()) / 60000));
   if (diffMin < 1) return "เมื่อสักครู่";
@@ -164,7 +161,6 @@ function timeAgo(date) {
   return `${Math.floor(diffHr / 24)} วันที่แล้ว`;
 }
 
-/* ---------- การกระทำ ---------- */
 const applyingJobIds = ref(new Set());
 const appliedJobIds = ref(new Set());
 const applyErrors = ref({});

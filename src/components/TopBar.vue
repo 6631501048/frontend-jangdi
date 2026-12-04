@@ -1,5 +1,5 @@
 <script setup>
-// ใช้ตรวจสอบ session/role ปัจจุบันได้ง่ายตอน dev — โชว์ชื่อผู้ใช้ + role + สลับ role + logout
+
 // (ฝั่ง Admin มี AdminLayout.vue เป็นของตัวเองอยู่แล้ว ไม่ใช้ component นี้)
 import { useRouter } from "vue-router";
 import api from "../services/api";

@@ -3,10 +3,7 @@ import UserProfileLink from "../../components/UserProfileLink.vue";
 import { useWizardSteps } from "../../composables/useWizardSteps";
 import { usePageNavigation } from "../../composables/usePageNavigation";
 import UserAvatar from "../../components/UserAvatar.vue";
-// FR-SERV-04: ผู้ว่าจ้างเรียกดู Service Post ที่ใช้งานอยู่ และส่ง Service Request พร้อมรายละเอียดคำสั่งซื้อ
-// FR-SERV-06: หน้านี้เช็คเบื้องต้นว่า Service Post ยังไม่เต็มจำนวนออร์เดอร์/ยังไม่ถูกปิด (เช็คจริงตอนเรียก API)
-// FR-SERV-07: เมื่อผู้รับจ้างยอมรับ Service Request นี้ ระบบจะแปลงเป็นบันทึกงาน (Job)
-// FR-PAY-01: เมื่อ Service Request ได้รับการยอมรับ เงินของผู้ว่าจ้างจะถูกนำเข้าสู่ระบบ Escrow
+
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import api from "../../services/api";
@@ -95,7 +92,6 @@ async function loadServicePost() {
 }
 onMounted(loadServicePost);
 
-/* ---------- ขั้นตอน: 1 กรอกรายละเอียด, 2 สรุปคำสั่งซื้อ, สำเร็จ ---------- */
 const step = useWizardSteps(2);
 const submitting = ref(false);
 const hired = ref(false);
@@ -133,7 +129,7 @@ function back() {
 }
 
 async function confirmHiring() {
-  // FR-SERV-04: ServiceRequest.orderDetails เป็น string เดียว จึงรวมรายละเอียดฟอร์มเป็นข้อความอ่านง่าย
+
   const orderDetails = [
     isDelivery.value && !isPassenger.value ? `สิ่งของ: ${form.value.itemName.trim()}` : null,
     needsPickupLocation.value ? `จุดรับ: ${form.value.pickupLocation.trim()}` : null,
@@ -176,7 +172,7 @@ function closeModal() {
 
 <template>
   <div class="page jd-page">
-    <!-- แถบด้านบนแบบ sub-page -->
+
     <header class="topbar">
       <button class="icon-btn" aria-label="ย้อนกลับ" @click="back">
         <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" /></svg>
@@ -186,7 +182,7 @@ function closeModal() {
     </header>
 
     <main class="content">
-      <!-- ===== ขั้นตอน 1: กรอกรายละเอียดการจ้าง ===== -->
+
       <template v-if="step === 1">
         <div class="card">
           <div class="post-head">
@@ -261,7 +257,6 @@ function closeModal() {
         <p v-if="errorMsg" class="error-msg">{{ errorMsg }}</p>
       </template>
 
-      <!-- ===== ขั้นตอน 2: สรุปคำสั่งซื้อ ===== -->
       <template v-else>
         <div class="card">
           <p class="section-title">สรุปคำขอใช้บริการ</p>
@@ -314,7 +309,6 @@ function closeModal() {
       </template>
     </main>
 
-    <!-- ===== โมดัลสำเร็จ ===== -->
     <Transition name="fade">
       <div v-if="showSuccessModal" class="modal-backdrop" @click.self="closeModal" @keydown="successKeydown">
         <section ref="successPanel" class="modal-card" role="dialog" aria-modal="true" aria-labelledby="service-request-success-title" aria-describedby="service-request-success-description" tabindex="-1">
@@ -338,7 +332,6 @@ function closeModal() {
 .page { position: relative; min-height: 100vh; background: var(--jd-canvas); }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Top bar (sub-page) ---------- */
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 12px; background: var(--jd-surface); position: sticky; top: 0; z-index: 10;
@@ -355,7 +348,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .content { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .card { background: var(--jd-surface); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); }
 
-/* ---------- หัวโพสต์ผู้รับจ้าง ---------- */
 .post-head { display: flex; gap: 10px; }
 .avatar {
   flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--jd-input-border);
@@ -367,7 +359,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 .tag { background: var(--jd-line); color: var(--jd-muted); font-size: 0.875rem; padding: 3px 8px; border-radius: 10px; }
 
-/* ---------- ฟอร์ม ---------- */
 .section-title { margin: 0 0 12px; font-size: 0.875rem; font-weight: 700; color: var(--jd-ink); }
 .field-label { display: block; margin-top: 12px; margin-bottom: 4px; font-size: 0.875rem; color: var(--jd-muted); }
 .field-hint { margin: 4px 0 0; font-size: 0.875rem; color: var(--jd-muted); }
@@ -384,7 +375,6 @@ textarea { resize: vertical; }
 .input-icon input { padding-right: 36px; }
 .input-icon .pin, .input-icon .chevron { position: absolute; right: 10px; width: 16px; height: 16px; color: var(--jd-muted); }
 
-/* ---------- สรุปคำสั่งซื้อ ---------- */
 .review-list { margin: 0; display: flex; flex-direction: column; }
 .review-row { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--jd-subtle); }
 .review-row:last-child { border-bottom: none; }
@@ -393,7 +383,6 @@ textarea { resize: vertical; }
 .review-row.total dt, .review-row.total dd { font-size: 0.9375rem; font-weight: 800; color: var(--jd-ink); }
 .review-row.total dd { color: var(--jd-warning); }
 
-/* ---------- ปุ่ม ---------- */
 .actions { display: flex; gap: 10px; }
 .btn-primary, .btn-muted {
   flex: 1; min-height: 44px; border-radius: 8px; font-size: 0.875rem; font-weight: 700; cursor: pointer;
@@ -403,7 +392,6 @@ textarea { resize: vertical; }
 .btn-muted { background: var(--jd-line); border: none; color: var(--jd-ink); }
 .error-msg { margin: 10px 0 0; font-size: 0.875rem; color: #e11d48; text-align: center; }
 
-/* ---------- โมดัลสำเร็จ ---------- */
 .modal-backdrop {
   position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
   display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px;

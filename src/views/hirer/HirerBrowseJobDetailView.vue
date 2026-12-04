@@ -2,7 +2,7 @@
 import UserProfileLink from "../../components/UserProfileLink.vue";
 import { usePageNavigation } from "../../composables/usePageNavigation";
 import UserAvatar from "../../components/UserAvatar.vue";
-// FR-BROWSE-01: ดูรายละเอียดประกาศงาน (Job) ของผู้ว่าจ้างรายอื่นในฟีด
+
 // หมายเหตุ: หน้านี้เป็นแบบอ่านอย่างเดียว ไม่มีปุ่ม "สมัคร" เพราะ FR-BROWSE-04 (สมัครงาน)
 //           เป็นสิทธิ์เฉพาะของผู้รับจ้างเท่านั้น ผู้ว่าจ้างดูได้แค่ข้อมูลประกาศ
 import { onMounted, ref } from "vue";
@@ -68,7 +68,7 @@ function goBack() {
 
 <template>
   <div class="page jd-page">
-    <!-- แถบด้านบนแบบ sub-page -->
+
     <header class="topbar">
       <button class="icon-btn" aria-label="ย้อนกลับ" @click="goBack">
         <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" /></svg>
@@ -122,7 +122,6 @@ function goBack() {
 .page { position: relative; min-height: 100vh; background: var(--jd-canvas); }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Top bar (sub-page) ---------- */
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 12px; background: var(--jd-surface); position: sticky; top: 0; z-index: 10;
@@ -139,7 +138,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .content { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .card { background: var(--jd-surface); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); }
 
-/* ---------- หัวข้องาน ---------- */
 .job-head { display: flex; gap: 10px; }
 .avatar {
   flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--jd-input-border);
@@ -151,7 +149,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 .tag { background: var(--jd-line); color: var(--jd-muted); font-size: 0.875rem; padding: 3px 8px; border-radius: 10px; }
 
-/* ---------- รายละเอียด ---------- */
 .section-title { margin: 0 0 10px; font-size: 0.875rem; font-weight: 700; color: var(--jd-ink); }
 .detail-list { margin: 0; display: flex; flex-direction: column; }
 .detail-row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--jd-subtle); }

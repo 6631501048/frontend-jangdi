@@ -1,7 +1,7 @@
 <script setup>
 import UserProfileLink from "../../components/UserProfileLink.vue";
 import UserAvatar from "../../components/UserAvatar.vue";
-// FR-MATCH-03: Hirer ดูผู้สมัครทั้งหมด (avatar, ชื่อ, credibility score, ระยะทาง)
+
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import api from "../../services/api";
@@ -76,7 +76,7 @@ function goToJobDetail() {
   router.push({ name: "hirer-job-detail", params: { id: pageId } });
 }
 function select(workerId) {
-  // FR-MATCH-04: เตรียมข้อมูลก่อนไปหน้ายืนยันเลือกช่าง + จ่ายเงิน
+
   router.push({ name: "hirer-confirm-selection", params: { id: job.value._id, workerId } });
 }
 </script>

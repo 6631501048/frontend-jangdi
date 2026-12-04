@@ -20,7 +20,6 @@ const routes = [
   { path: "/notifications", name: "notifications", component: () => import("../views/NotificationsView.vue"), meta: { requiresAuth: true } },
   { path: "/feedback", name: "tester-feedback", component: () => import("../views/FeedbackView.vue"), meta: { requiresAuth: true } },
 
-  // Hirer (FR-JOB-*)
   {
     path: "/hirer",
     name: "hirer-dashboard",
@@ -115,7 +114,6 @@ const routes = [
     meta: { requiresAuth: true, role: "hirer" },
   },
 
-  // Worker (FR-BROWSE-*, FR-TRACK-*)
   {
     path: "/worker",
     name: "worker-dashboard",
@@ -217,7 +215,6 @@ const routes = [
     meta: { requiresAuth: true },
   },
 
-  // Admin (FR-ADMIN-*) — shared AdminLayout (topbar + drawer) wraps every admin screen
   {
     path: "/admin",
     component: () => import("../views/admin/AdminLayout.vue"),
@@ -229,7 +226,7 @@ const routes = [
       {
         path: "dashboard",
         name: "admin-dashboard",
-        component: () => import("../views/admin/DashboardView.vue"), // FR-ADMIN-01
+        component: () => import("../views/admin/DashboardView.vue"),
       },
       {
         path: "jobs",
@@ -239,27 +236,27 @@ const routes = [
       {
         path: "users",
         name: "admin-users",
-        component: () => import("../views/admin/ManageUsersView.vue"), // FR-ADMIN-03
+        component: () => import("../views/admin/ManageUsersView.vue"),
       },
       {
         path: "posts",
         name: "admin-posts",
-        component: () => import("../views/admin/ManagePostsView.vue"), // FR-ADMIN-02
+        component: () => import("../views/admin/ManagePostsView.vue"),
       },
       {
         path: "payments",
         name: "admin-payments",
-        component: () => import("../views/admin/ProcessPaymentView.vue"), // FR-ADMIN-04, FR-ADMIN-05
+        component: () => import("../views/admin/ProcessPaymentView.vue"),
       },
       {
         path: "reports",
         name: "admin-reports",
-        component: () => import("../views/admin/HandleReportsView.vue"), // FR-ADMIN-06
+        component: () => import("../views/admin/HandleReportsView.vue"),
       },
       {
         path: "sos",
         name: "admin-sos",
-        component: () => import("../views/admin/ReceiveSosView.vue"), // FR-ADMIN-07, FR-SOS-04
+        component: () => import("../views/admin/ReceiveSosView.vue"),
       },
     ],
   },

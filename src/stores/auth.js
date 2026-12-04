@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 
-const STORAGE_KEY = "jangdi_auth"; // โปรเจกต์จริงนอก claude.ai artifact ใช้ localStorage ได้ตามปกติ
+const STORAGE_KEY = "jangdi_auth";
 
 function loadFromStorage() {
   try {

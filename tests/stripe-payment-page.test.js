@@ -43,7 +43,7 @@ test('Stripe sessions reconcile automatically using the stored job, including wi
     try{
       assert.equal(calls.filter(c=>c.method==='post' && c.url==='/payments/job1/stripe/sync').length,1);
       assert.equal(text(view.root).includes('แนบสลิป / หลักฐาน Stripe (ไม่บังคับ)'),false);
-      assert.ok(text(view.root).includes('hirer ชำระผ่านบัตรหรือ QR โดยไม่ต้องแนบสลิป'));
+      assert.ok(text(view.root).includes('ชำระผ่านบัตรหรือ QR ได้โดยไม่ต้องแนบสลิป'));
       assert.ok(text(view.root).includes('ขั้นตอนการชำระเงิน'));
     }finally{view.unmount();}
   }
@@ -94,10 +94,17 @@ test('Checkout redirects only to the HTTPS Stripe host and sends no client amoun
 
 test('pending and failed refunds do not display refund completion',async()=>{
   for(const refundStatus of ['pending','failed']){
-    setup({payment:{status:'disputed',refundDecision:'approved',refundStatus}});const view=await mount(PaymentPage);
+    setup({payment:{status:'disputed',refundDecision:'approved',refundStatus,refundMethod:'stripe'}});const view=await mount(PaymentPage);
     try{assert.ok(text(view.root).includes(refundStatus==='failed'?'Stripe คืนเงินไม่สำเร็จ':'กำลังรอ Stripe ยืนยันการคืนเงิน'));}
     finally{view.unmount();}
   }
+});
+
+test('admin-transfer refund is not presented as waiting for Stripe Refund',async()=>{
+  setup({payment:{status:'refund_pending',refundDecision:'approved',refundStatus:'pending',refundMethod:'admin_transfer',refundAmount:107}});
+  const view=await mount(PaymentPage);
+  try{assert.ok(text(view.root).includes('อนุมัติคืนเงินแล้ว รอสลิปคืนเงิน'));assert.equal(text(view.root).includes('กำลังรอ Stripe ยืนยันการคืนเงิน'),false);}
+  finally{view.unmount();}
 });
 
 test('leaving the payment page while Checkout loads never redirects the user afterward',async()=>{

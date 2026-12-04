@@ -2,7 +2,7 @@
 import UserContactEmail from "../../components/UserContactEmail.vue";
 import UserProfileLink from "../../components/UserProfileLink.vue";
 import UserAvatar from "../../components/UserAvatar.vue";
-// FR-JOB-01/08, FR-TRACK-02/03/04, FR-SOS-01, FR-JOB-07: รายละเอียดงานของ Hirer ปรับเนื้อหาตามสถานะ
+
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import api from "../../services/api";
@@ -18,7 +18,6 @@ import { calculatePaymentFees, defaultPaymentTerms } from "../../services/paymen
 import DecisionDialog from '../../components/AdminDecisionDialog.vue';
 import { useAdminDecision } from '../../composables/useAdminDecision';
 const { decision, askDecision, confirmDecision, cancelDecision } = useAdminDecision();
-
 
 const route = useRoute();
 // This page is keyed by route.path; keep in-flight requests bound to its original resource.
@@ -283,13 +282,11 @@ async function confirmCompletion() {
       <button v-if="canCancelJob" class="btn danger" :disabled="cancellingJob" @click="cancelJob">
         {{ cancellingJob ? "Cancelling..." : "ยกเลิกประกาศงาน" }}
       </button>
-      <!-- FR-JOB-08 / FR-MATCH-03: ยังไม่เลือกช่าง ให้ดูผู้สมัครได้ -->
+
       <button v-if="job.status === 'waiting'" class="btn primary" @click="goApplicants">
         ดูผู้สมัคร ({{ job.applicants.length }})
       </button>
 
-      <!-- FR-TRACK-01/02/03, FR-SOS-01: งานกำลังดำเนินการ -->
-      <!-- Worker contact and progress after selection -->
       <div v-if="mockPayment" class="mock-banner">
         <strong>{{paymentStatus(mockPayment.status, mockPayment.paymentMode)}}</strong>
         <p v-if="mockPayment.status === 'pending'">ชำระผ่าน Stripe ด้วยบัตรหรือ QR ได้โดยไม่ต้องแนบสลิป ระบบยืนยันเงินก่อนเริ่มงาน</p>
@@ -368,7 +365,6 @@ async function confirmCompletion() {
         </div>
       </div>
 
-      <!-- FR-JOB-07: รายละเอียดการยกเลิก -->
       <template v-if="job.status === 'cancelled' && job.cancellation">
         <h2 class="section-title">รายละเอียดการยกเลิก</h2>
         <section v-if="job.selectedWorker" class="worker-profile-summary">

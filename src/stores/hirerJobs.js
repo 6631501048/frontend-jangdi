@@ -126,13 +126,13 @@ export const useHirerJobsStore = defineStore("hirerJobs", {
     byStatus: (state) => (status) => state.jobs.filter((j) => j.status === status),
   },
   actions: {
-    // FR-MATCH-03/04: เตรียมเลือกผู้สมัครก่อนไปหน้ายืนยัน+ชำระเงิน
+
     stageWorkerSelection(jobId, workerId) {
       const job = this.byId(jobId);
       const worker = job?.applicants.find((a) => a.id === workerId);
       this.pendingSelection = job && worker ? { jobId, worker } : null;
     },
-    // FR-MATCH-04/05/06, FR-PAY-01: ยืนยันเลือกช่าง + เข้า escrow (Pending -> Held)
+
     confirmSelectionAndPay(jobId) {
       // TODO: POST /api/jobs/:id/select { workerId } แล้ว backend จะตั้ง PAYMENT.status = "held"
       const job = this.byId(jobId);
@@ -151,7 +151,7 @@ export const useHirerJobsStore = defineStore("hirerJobs", {
       this.pendingSelection = null;
       return job;
     },
-    // FR-TRACK-04: Hirer ยืนยันงานเสร็จหลังตรวจรูปหลักฐาน -> ปล่อยเงินจาก escrow
+
     confirmCompletion(jobId) {
       // TODO: POST /api/jobs/:id/confirm-completion (ปลด PAYMENT.status = "released")
       const job = this.byId(jobId);
@@ -160,7 +160,7 @@ export const useHirerJobsStore = defineStore("hirerJobs", {
       job.statusLabel = "Completed";
       job.timeline.forEach((t) => (t.done = true));
     },
-    // FR-JOB-07, FR-PAY-06: ยกเลิกงาน / ขอคืนเงิน
+
     submitRefundRequest(jobId, reason) {
       // TODO: POST /api/payments/:jobId/refund-request { reason } (FR-PAY-06/07)
       const job = this.byId(jobId);
@@ -169,7 +169,7 @@ export const useHirerJobsStore = defineStore("hirerJobs", {
       job.statusLabel = "Cancelled";
       job.cancellation = { cancelledBy: "Hirer", reason };
     },
-    // FR-REV-01: Hirer ให้คะแนน + รีวิว Worker หลังงานเสร็จ
+
     submitReview(jobId, { rating, tags, comment }) {
       // TODO: POST /api/feedback { jobId, rating, tags, comment } (FR-REV-01, FR-REV-03 recalculates credibility)
       const job = this.byId(jobId);

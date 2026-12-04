@@ -3,12 +3,9 @@ import UserContactEmail from "../../components/UserContactEmail.vue";
 import UserProfileLink from "../../components/UserProfileLink.vue";
 import { usePageNavigation } from "../../composables/usePageNavigation";
 import UserAvatar from "../../components/UserAvatar.vue";
-// FR-TRACK-01: อัปเดตสถานะงานตามขั้นตอน (เริ่มงาน, กำลังดำเนินการ, ส่งหลักฐาน, เสร็จสิ้น)
-// FR-TRACK-02: ผู้ว่าจ้างเห็นการอัปเดตสถานะแบบเรียลไทม์ (ฝั่ง backend/WebSocket)
+
 // FR-TRACK-03: ต้องอัปโหลดรูปภาพหลักฐานเมื่อทำเครื่องหมายว่างานเสร็จแล้ว
-// FR-TRACK-04: ผู้ว่าจ้างยืนยันงานเสร็จ → ปล่อยเงิน Escrow
-// FR-TRACK-05: ทุกการเปลี่ยนสถานะถูกบันทึกลง JOB_LOG (immutable audit trail)
-// FR-SOS-01/02/03: ผู้รับจ้างกดสัญญาณฉุกเฉินได้ระหว่างงาน กำลังดำเนินอยู่ ระบบบันทึกตำแหน่ง+ส่งถึง Admin ภายใน 1 นาที
+
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import api from "../../services/api";
@@ -182,7 +179,6 @@ const statusMeta = {
   waiting: { label: "Waiting", class: "purple" },
 };
 
-/* ---------- อัปเดตสถานะ / ส่งหลักฐาน ---------- */
 const updating = ref(false);
 const proofInput = ref(null);
 const selectedProof = ref(null);
@@ -298,7 +294,6 @@ async function submitStatusUpdate() {
   }
 }
 
-/* ---------- SOS ---------- */
 const sosSending = ref(false);
 const sosLocating = ref(false);
 const sosMessage = ref("");
@@ -373,7 +368,7 @@ function goToReview() {
 
 <template>
   <div class="page jd-page">
-    <!-- แถบด้านบนแบบ sub-page -->
+
     <header class="topbar">
       <button class="icon-btn" aria-label="ย้อนกลับ" @click="goBack">
         <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" /></svg>
@@ -389,7 +384,7 @@ function goToReview() {
       <div v-else class="card">
         <p v-if="errorMsg" class="error-msg" role="alert">{{ errorMsg }}</p>
         <JobPaymentStatus :payment="payment" role="worker" />
-        <!-- หัวข้อ: ผู้ว่าจ้าง + ชื่องาน + สถานะ -->
+
         <div class="job-head">
           <span class="job-avatar"><UserAvatar :src="hirerProfile?.avatarUrl" :name="job.hirerName" /></span>
           <div class="job-head-body">
@@ -401,7 +396,6 @@ function goToReview() {
           <span class="status-tag" :class="(statusMeta[job.backendStatus] || statusMeta[job.status] || statusMeta.waiting).class">{{ (statusMeta[job.backendStatus] || statusMeta[job.status] || statusMeta.waiting).label }}</span>
         </div>
 
-        <!-- รายละเอียด -->
         <UserContactEmail :email="hirerProfile?.email" />
         <dl class="detail-list">
           <div class="detail-row">
@@ -442,7 +436,6 @@ function goToReview() {
           <p class="notes-value">{{ job.notes }}</p>
         </div>
 
-        <!-- ===== In Progress: ติดต่อ + Timeline + SOS + ปุ่มอัปเดตสถานะ ===== -->
         <template v-if="job.status === 'in-progress'">
           <div class="contact-block">
             <p class="block-title">ข้อมูลติดต่อ</p>
@@ -549,7 +542,6 @@ function goToReview() {
           <button class="btn-primary" @click="backToMyJobs">กลับไปงานของฉัน</button>
         </template>
 
-        <!-- ===== Completed: ให้รีวิวผู้ว่าจ้าง (SRS 3.5.15 / FR-REV-01–02) ===== -->
         <template v-if="job.status === 'completed'">
           <section class="proof-panel" aria-label="หลักฐานหลังเสร็จงาน">
             <h2 class="proof-heading">รูปหลักฐานที่ส่งไว้ (แก้ไขไม่ได้หลังยืนยัน)</h2>
@@ -578,7 +570,6 @@ function goToReview() {
 .page { position: relative; min-height: 100vh; background: var(--jd-canvas); }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Top bar (sub-page) ---------- */
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 12px; background: var(--jd-surface); position: sticky; top: 0; z-index: 10;
@@ -595,7 +586,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .content { padding: 16px; }
 .card { background: var(--jd-surface); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); }
 
-/* ---------- หัวข้องาน ---------- */
 .job-head { display: flex; gap: 10px; align-items: flex-start; padding-bottom: 12px; border-bottom: 1px solid var(--jd-subtle); margin-bottom: 12px; }
 .job-avatar {
   flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--jd-input-border);
@@ -610,7 +600,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .status-tag.green { color: var(--jd-success); }
 .status-tag.red { color: #e11d48; }
 
-/* ---------- รายละเอียด ---------- */
 .detail-list { margin: 0; display: flex; flex-direction: column; }
 .detail-row { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; }
 .detail-row dt { font-size: 0.875rem; color: var(--jd-muted); }
@@ -628,7 +617,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .notes-label { margin: 0; font-size: 0.875rem; color: var(--jd-muted); }
 .notes-value { margin: 2px 0 0; font-size: 0.875rem; color: var(--jd-ink); }
 
-/* ---------- ติดต่อ ---------- */
 .contact-block { padding-top: 12px; border-top: 1px solid var(--jd-subtle); }
 .block-title { margin: 0 0 2px; font-size: 0.875rem; font-weight: 700; color: var(--jd-ink); }
 .block-hint { margin: 0 0 10px; font-size: 0.875rem; color: var(--jd-muted); }
@@ -647,7 +635,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .contact-btn.unavailable { background: var(--jd-canvas); border-color: #e2e8f0; cursor: default; }
 .contact-btn.line-contact.unavailable { border-color: #06c755; background: #06c755; }
 
-/* ---------- Timeline + SOS ---------- */
 .status-sos-row { display: flex; gap: 12px; margin-top: 16px; }
 .timeline { list-style: none; margin: 0; padding: 0; flex-shrink: 0; width: 42%; }
 .timeline li { position: relative; display: flex; gap: 8px; padding-bottom: 20px; padding-left: 2px; }
@@ -670,10 +657,8 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 }
 .btn-sos svg { width: 14px; height: 14px; }
 
-/* ---------- ยกเลิก ---------- */
 .cancel-block { padding-top: 12px; border-top: 1px solid var(--jd-subtle); }
 
-/* ---------- ปุ่มหลัก ---------- */
 .btn-primary {
   width: 100%; min-height: 46px; margin-top: 16px; border: none; border-radius: 10px;
   background: var(--jd-accent); color: var(--jd-ink); font-size: 0.875rem; font-weight: 700; cursor: pointer;

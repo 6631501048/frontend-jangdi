@@ -89,7 +89,7 @@ async function respond(action) {
 
 <template>
   <div class="page jd-page">
-    <!-- แถบด้านบนแบบ sub-page -->
+
     <header class="topbar">
       <button class="icon-btn" aria-label="ย้อนกลับ" @click="navigateBack()">
         <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" /></svg>
@@ -145,7 +145,6 @@ async function respond(action) {
 .page { position: relative; min-height: 100vh; background: var(--jd-canvas); }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Top bar (sub-page) ---------- */
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 12px; background: var(--jd-surface); position: sticky; top: 0; z-index: 10;
@@ -162,7 +161,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .content { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .card { background: var(--jd-surface); border-radius: 12px; padding: 14px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); }
 
-/* ---------- ผู้ขอ ---------- */
 .requester-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .avatar {
   flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--jd-input-border);
@@ -194,7 +192,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .address-detail { margin: 4px 0 0 21px; font-size: 0.875rem; color: var(--jd-muted); }
 .notes-text { margin: 0; font-size: 0.875rem; color: var(--jd-ink); line-height: 1.5; }
 
-/* ---------- ปุ่มยอมรับ ---------- */
 .accept-wrap { display: flex; justify-content: center; padding-top: 6px; }
 .btn-accept {
   min-width: 200px; min-height: 46px; padding: 0 24px; border: none; border-radius: 10px;

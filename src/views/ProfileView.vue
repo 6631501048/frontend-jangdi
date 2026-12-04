@@ -1,8 +1,5 @@
 ﻿<script setup>
-// FR-PROF-01: ดู/แก้ไขโปรไฟล์ (รูป ชื่อ เบอร์โทร LINE Facebook Instagram รหัสผ่าน)
-// FR-PROF-02: ดู/แก้ไขที่อยู่สำหรับติดต่อ/จัดส่ง (ชื่อ ที่อยู่ เบอร์โทร)
-// FR-PROF-03: แสดงคะแนนความน่าเชื่อถือปัจจุบันของผู้ใช้
-// FR-REV-04: แสดงประวัติรีวิว เรียงล่าสุดก่อน
+
 //
 // สมาชิกใช้ /profile; ผู้ดูแลใช้ /admin/profile ภายใน AdminLayout และแสดงเฉพาะข้อมูลบัญชี
 import { computed, onMounted, ref } from "vue";
@@ -22,7 +19,6 @@ const profileLoaded = ref(false);
 const drawerOpen = ref(false);
 const errorMsg = ref("");
 
-/* ---------- รูปโปรไฟล์ ---------- */
 const avatarInput = ref(null);
 const avatarPreview = ref(null);
 const avatarImageFailed = ref(false);
@@ -68,7 +64,6 @@ function resolveUploadUrl(pathOrUrl) {
   return resolveBackendAssetUrl(pathOrUrl);
 }
 
-/* ---------- ข้อมูลส่วนตัว ---------- */
 const profile = ref({
   fullName: "",
   email: "",
@@ -113,7 +108,6 @@ function cancelEditProfile() {
   isEditingProfile.value = false;
 }
 
-/* ---------- เปลี่ยนรหัสผ่าน ---------- */
 const showPasswordModal = ref(false);
 const passwordPanel = ref(null);
 const { onKeydown: passwordKeydown } = useDialogFocus(() => showPasswordModal.value, passwordPanel, closePasswordModal);
@@ -147,7 +141,6 @@ async function submitPasswordChange() {
   } finally { savingPassword.value = false; }
 }
 
-/* ---------- ที่อยู่ ---------- */
 const address = ref({ fullName: "", address: "", phoneNumber: "" });
 const isEditingAddress = ref(false);
 let addressDraft = null;
@@ -177,7 +170,6 @@ function cancelEditAddress() {
   isEditingAddress.value = false;
 }
 
-/* ---------- คะแนนความน่าเชื่อถือ / รีวิว ---------- */
 const averageRating = ref(0);
 const reviewCount = ref(0);
 const reviews = ref([]);
@@ -196,7 +188,6 @@ async function loadReviews() {
   }));
 }
 
-/* ---------- ประวัติโพสต์ (FR-PROF-04) ---------- */
 const myJobs = ref([]);
 const myServicePosts = ref([]);
 const postsError = ref("");
@@ -215,7 +206,6 @@ function formatDate(value) {
   return value ? new Date(value).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }) : "-";
 }
 
-/* ---------- โหลดข้อมูลตอนเปิดหน้า ---------- */
 function applyUserToProfile(user) {
   profile.value = {
     fullName: user.fullName || "",
@@ -260,7 +250,7 @@ onMounted(loadProfile);
 
 <template>
   <div class="page jd-page" :class="{ 'admin-profile': isAdmin }">
-    <!-- แถบด้านบน -->
+
     <AppTopBar v-if="!isAdmin" role-label="" :show-notifications="false" @menu="drawerOpen = true" />
     <AppRoleDrawer v-if="!isAdmin" v-model="drawerOpen" />
 
@@ -270,7 +260,6 @@ onMounted(loadProfile);
       <p v-if="loading" class="profile-state" role="status">กำลังโหลดข้อมูลโปรไฟล์…</p>
       <p v-if="errorMsg" class="profile-state profile-error" role="alert">{{ errorMsg }} <button v-if="!loading && !isEditingProfile && !isEditingAddress" type="button" class="btn-outline" @click="loadProfile">ลองอีกครั้ง</button></p>
 
-      <!-- รูปโปรไฟล์ -->
       <div class="avatar-section">
         <button class="avatar-large" :disabled="loading || !profileLoaded || uploadingAvatar" @click="pickAvatar" aria-label="เปลี่ยนรูปโปรไฟล์">
           <img v-if="avatarPreview && !avatarImageFailed" :src="avatarPreview" alt="" @error="avatarImageFailed = true" />
@@ -280,7 +269,6 @@ onMounted(loadProfile);
         <button class="link-btn" :disabled="loading || !profileLoaded || uploadingAvatar" @click="pickAvatar">{{ uploadingAvatar ? 'กำลังอัปโหลด…' : 'เปลี่ยนรูปโปรไฟล์' }}</button>
       </div>
 
-      <!-- ข้อมูลส่วนตัว -->
       <section class="card">
         <h2 class="section-title">ข้อมูลส่วนตัว</h2>
         <div class="field-grid">
@@ -363,7 +351,6 @@ onMounted(loadProfile);
         </div>
       </section>
 
-      <!-- ที่อยู่ -->
       <section v-if="!isAdmin" class="card">
         <h2 class="section-title">ข้อมูลที่อยู่</h2>
         <div class="field-stack">
@@ -392,7 +379,6 @@ onMounted(loadProfile);
         </div>
       </section>
 
-      <!-- คะแนนความน่าเชื่อถือ / รีวิว -->
       <section v-if="!isAdmin" class="card">
         <h2 class="section-title">คะแนนและรีวิว</h2>
         <div class="rating-summary">
@@ -416,7 +402,6 @@ onMounted(loadProfile);
         <RouterLink to="/profile/ratings" class="show-more-btn">ดูรีวิวทั้งหมด</RouterLink>
       </section>
 
-      <!-- ประวัติโพสต์ (FR-PROF-04) -->
       <section v-if="!isAdmin" class="card">
         <h2 class="section-title">ประวัติประกาศ</h2>
         <p v-if="postsError" class="posts-empty">{{ postsError }}</p>
@@ -448,7 +433,6 @@ onMounted(loadProfile);
       </section>
     </component>
 
-    <!-- Modal เปลี่ยนรหัสผ่าน -->
     <Transition name="fade">
       <div v-if="showPasswordModal" class="modal-backdrop" @click.self="closePasswordModal">
         <div ref="passwordPanel" class="modal" role="dialog" aria-modal="true" aria-labelledby="password-title" tabindex="-1" @keydown="passwordKeydown">
@@ -575,5 +559,4 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .fade-enter-from, .fade-leave-to { opacity: 0; }
 
 </style>
-
 

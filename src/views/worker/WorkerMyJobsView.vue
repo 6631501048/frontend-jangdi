@@ -2,8 +2,7 @@
 import { useRouteChoice } from "../../composables/useRouteChoice";
 import { usePageNavigation } from "../../composables/usePageNavigation";
 import UserAvatar from "../../components/UserAvatar.vue";
-// FR-BROWSE-07: ดูสถานะใบสมัครที่ส่งไปแล้วของตนเอง (แท็บ Waiting = คิว JOB_WAITING)
-// FR-TRACK-01/06: ดูงานที่กำลังดำเนินการ/เสร็จสิ้น/ยกเลิก และถืองานพร้อมกันได้อย่างน้อย 2 งาน
+
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import api from "../../services/api";
@@ -26,7 +25,6 @@ const activeTab = useRouteChoice("status", tabs.map(tab => tab.value), "waiting"
 const loading = ref(true);
 const errorMsg = ref("");
 
-/* ---------- ข้อมูลงาน ---------- */
 const jobs = ref([]);
 
 let requestId = 0;
@@ -84,7 +82,7 @@ function openJob(job) {
 
 <template>
   <div class="page jd-page">
-    <!-- แถบด้านบนแบบ sub-page -->
+
     <header class="topbar">
       <button class="icon-btn" aria-label="ย้อนกลับ" @click="navigateBack()">
         <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" /></svg>
@@ -102,7 +100,7 @@ function openJob(job) {
       <WorkerMyServicePostView v-if="viewMode === 'services'" embedded />
 
       <template v-else>
-      <!-- แท็บสถานะ -->
+
       <nav class="tabs">
         <button :aria-pressed="activeTab === t.value"
           v-for="t in tabs"
@@ -112,7 +110,6 @@ function openJob(job) {
         >{{ t.label }}</button>
       </nav>
 
-      <!-- รายการงาน -->
       <section class="job-list">
         <button
           v-for="job in filteredJobs"
@@ -147,7 +144,6 @@ function openJob(job) {
 .page { position: relative; min-height: 100vh; background: var(--jd-canvas); }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Top bar (sub-page) ---------- */
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 12px; background: var(--jd-surface); position: sticky; top: 0; z-index: 10;
@@ -167,7 +163,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .section-tabs button { flex:1; min-height: 44px; border:0; border-radius:8px; background:transparent; color:var(--jd-muted); font-size: 0.875rem; cursor:pointer; }
 .section-tabs button.active { background:var(--jd-accent); color:var(--jd-ink); font-weight:700; }
 
-/* ---------- Tabs ---------- */
 .tabs {
   display: flex; gap: 8px; margin-bottom: 14px;
 }
@@ -178,7 +173,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 }
 .tabs button.active { background: var(--jd-accent); color: var(--jd-ink); font-weight: 700; }
 
-/* ---------- รายการงาน ---------- */
 .job-list { display: flex; flex-direction: column; gap: 10px; }
 .job-row {
   display: flex; align-items: center; gap: 10px; text-align: left;

@@ -1,0 +1,12 @@
+{
+  "fixtureData": true,
+  "checks": [
+    "hirer: first visit, all steps at 4 widths, focus, replay, persistence, and start action",
+    "worker: first visit, all steps at 4 widths, focus, replay, persistence, and start action",
+    "admin: first visit, all steps at 4 widths, focus, replay, persistence, and start action",
+    "Separate accounts and roles; payment pages not interrupted; skip works"
+  ],
+  "errors": [],
+  "unknown": [],
+  "mutations": []
+}

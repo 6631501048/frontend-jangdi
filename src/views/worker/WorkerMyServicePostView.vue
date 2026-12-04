@@ -1,10 +1,7 @@
 <script setup>
 import { usePageNavigation } from "../../composables/usePageNavigation";
 import UserAvatar from "../../components/UserAvatar.vue";
-// FR-SERV-03: ผู้รับจ้างปิด Service Post ด้วยตนเองได้ทุกเมื่อ ก่อนหมดเวลา
-// FR-SERV-05: เจ้าของประกาศดู ยอมรับ หรือปฏิเสธ Service Request แต่ละรายการ
-// FR-SERV-06: ปิดกั้น Service Request เพิ่มเติมเมื่อถึงจำนวนออร์เดอร์สูงสุด หรือถูกปิดไปแล้ว
-// FR-SERV-07: Service Request ที่ยอมรับแล้วจะถูกแปลงเป็นบันทึกงาน (Job) เชื่อมโยงกับ Service Post ต้นทาง
+
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "../../stores/auth";
@@ -239,7 +236,6 @@ const visibleRequests = computed(() => {
   return [...allRequests.value].sort((a, b) => sortOrder.value === 'oldest' ? a.postedTimestamp - b.postedTimestamp : b.postedTimestamp - a.postedTimestamp);
 });
 
-/* ---------- ยอมรับคำขอ ---------- */
 const showSuccess = ref(false);
 const acceptedRequester = ref("");
 const accepting = ref(null);
@@ -341,7 +337,7 @@ function createNewPost() {
 
 <template>
   <div class="page jd-page" :class="{ embedded: props.embedded }">
-    <!-- แถบด้านบนแบบ sub-page -->
+
     <header v-if="!props.embedded" class="topbar">
       <button class="icon-btn" aria-label="ย้อนกลับ" @click="navigateBack()">
         <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" /></svg>
@@ -387,7 +383,7 @@ function createNewPost() {
         <p v-if="!visibleServicePosts.length" class="empty service-empty">ยังไม่มีบริการในสถานะนี้</p>
       </section>
       <template v-if="isManagementDetail && post">
-      <!-- สรุปบริการ -->
+
       <div class="card post-card service-summary-card">
         <div class="post-head">
           <span class="post-avatar"><UserAvatar :src="auth.user?.avatarUrl" :name="auth.user?.fullName" /></span>
@@ -428,7 +424,6 @@ function createNewPost() {
         </form>
       </section>
 
-      <!-- คำขอที่เข้ามา -->
       <div class="requests-head">
         <h2>คำขอเข้ามา ({{ pendingCount }})</h2>
         <select v-model="sortOrder" class="sort-select">
@@ -488,7 +483,6 @@ function createNewPost() {
     </main>
     <DecisionDialog v-if="decision" v-bind="decision" @confirm="confirmDecision" @cancel="cancelDecision" />
 
-    <!-- โมดัลสำเร็จหลังยอมรับคำขอ -->
     <Transition name="fade">
       <div v-if="showSuccess" class="modal-backdrop" @click.self="showSuccess = false">
         <div class="modal success-modal">
@@ -509,7 +503,6 @@ function createNewPost() {
 .page.embedded { min-height: 0; background: transparent; }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Top bar (sub-page) ---------- */
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 12px; background: var(--jd-surface); position: sticky; top: 0; z-index: 10;
@@ -526,7 +519,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .content { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
 .card { background: var(--jd-surface); border-radius: 12px; padding: 14px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); }
 
-/* ---------- การ์ด Service Post ---------- */
 .post-head { display: flex; gap: 10px; align-items: flex-start; }
 .post-avatar {
   flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--jd-input-border);
@@ -564,12 +556,10 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .info-value small { display: block; font-size: 0.875rem; font-weight: 400; color: #bbb; }
 .close-note { margin:12px 0 0; padding:10px 12px; border-radius:8px; background:#fff7ed; color:#7c2d12; font-size: 0.875rem; }
 
-/* ---------- หัวข้อคำขอ ---------- */
 .requests-head { display: flex; align-items: center; justify-content: space-between; }
 .requests-head h2 { margin: 0; font-size: 0.875rem; font-weight: 700; color: var(--jd-ink); }
 .sort-select { border: 1px solid var(--jd-input-border); border-radius: 8px; padding: 4px 8px; font-size: 0.875rem; background: var(--jd-surface); color: var(--jd-muted); }
 
-/* ---------- รายการคำขอ ---------- */
 .request-list { display: flex; flex-direction: column; gap: 10px; }
 .request-head { display: flex; align-items: center; gap: 8px; }
 .request-head-body { flex: 1; min-width: 0; }
@@ -608,7 +598,6 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .error-text { color: #e11d48; }
 .btn-apply:disabled { opacity: 0.6; cursor: not-allowed; }
 
-/* ---------- โมดัลสำเร็จ ---------- */
 .modal-backdrop {
   position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
   display: flex; align-items: center; justify-content: center; z-index: 30; padding: 20px;

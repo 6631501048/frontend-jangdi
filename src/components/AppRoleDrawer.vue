@@ -1,14 +1,16 @@
 ﻿<script setup>
-import { computed, ref } from "vue";
+import { computed, nextTick, ref } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import api from "../services/api";
 import { useAuthStore } from "../stores/auth";
 import JangDiMark from "./JangDiMark.vue";
 import { useDialogFocus } from "../composables/useDialogFocus";
+import { useTutorialStore } from "../stores/tutorial";
 
 const props = defineProps({ modelValue: { type: Boolean, default: false } });
 const emit = defineEmits(["update:modelValue"]);
 const auth = useAuthStore();
+const tutorial = useTutorialStore();
 const router = useRouter();
 const route = useRoute();
 const switching = ref(false);
@@ -49,6 +51,11 @@ function logout() {
   close();
   router.replace({ name: "login" });
 }
+async function openTutorial() {
+  close();
+  await nextTick();
+  tutorial.open(auth.user, route.path);
+}
 </script>
 
 <template>
@@ -65,7 +72,10 @@ function logout() {
         <button class="drawer-link" :disabled="switching" @click="switchRole">{{ switching ? "กำลังสลับบทบาท…" : isWorker ? "สลับเป็นผู้ว่าจ้าง (Hirer)" : "สลับเป็นผู้รับจ้าง (Worker)" }}</button>
       </nav>
       <p v-if="switchError" class="drawer-error" role="alert">{{ switchError }}</p>
-      <button class="drawer-link logout" @click="logout">ออกจากระบบ</button>
+      <div class="drawer-footer">
+        <button type="button" class="drawer-link tutorial-link" @click="openTutorial">คู่มือเริ่มใช้งาน</button>
+        <button class="drawer-link logout" @click="logout">ออกจากระบบ</button>
+      </div>
     </aside>
   </Transition>
 </template>
@@ -81,7 +91,9 @@ function logout() {
 .drawer-links { display:flex; flex-direction:column; }
 .drawer-link { display:flex; width:100%; min-height:56px; align-items:center; padding:0 10px; border:0; border-bottom:1px solid var(--jd-line); background:transparent; color:var(--jd-ink); font:inherit; font-size: 0.9375rem; text-align:left; text-decoration:none; cursor:pointer; }
 .drawer-link:disabled { opacity:.6; cursor:default; }
-.drawer-link.logout { margin-top:auto; color:var(--jd-danger); }
+.drawer-footer { margin-top:auto; padding-top:16px; }
+.tutorial-link { color:var(--jd-brand); font-weight:600; }
+.drawer-link.logout { color:var(--jd-danger); }
 .drawer-close { margin-left:auto; width:44px; border:0; border-radius:10px; background:var(--jd-subtle); color:var(--jd-ink); font-size:1.5rem; }
 .drawer-link.router-link-exact-active { color:var(--jd-brand); background:var(--jd-peach-soft); border-radius:10px; font-weight:700; }
 .drawer-fade-enter-active,.drawer-fade-leave-active { transition:opacity .16s ease; }
